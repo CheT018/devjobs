@@ -14,10 +14,9 @@
     <!-- Antes de pintar, para no mostrar un destello del tema equivocado. Ver useTheme.ts -->
     <script>
       try {
-        const stored = localStorage.getItem('devjobs-theme')
-        const prefersLight = matchMedia('(prefers-color-scheme: light)').matches
-        document.documentElement.dataset.theme =
-          stored === 'light' || stored === 'dark' ? stored : prefersLight ? 'light' : 'dark'
+        if (localStorage.getItem('devjobs-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light'
+        }
       } catch {}
     </script>
 
