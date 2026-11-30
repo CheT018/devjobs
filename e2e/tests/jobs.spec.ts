@@ -207,7 +207,7 @@ test.describe('Detalle y candidatura', () => {
     await expect(detailTags.getByRole('listitem')).toHaveText(expectedTags)
   })
 
-  test('permite aplicar desde el detalle', async ({ page }) => {
+  test('permite aplicar y retirar la candidatura desde el detalle', async ({ page }) => {
     await searchFromHome(page, 'JavaScript')
     await expect(page).toHaveURL(/\/search\?text=JavaScript/)
 
@@ -215,7 +215,8 @@ test.describe('Detalle y candidatura', () => {
 
     await openFirstJobDetail(page)
     await page.getByRole('button', { name: 'Aplicar ahora' }).click()
-    await expect(page.getByRole('button', { name: 'Aplicado' })).toBeDisabled()
+    await page.getByRole('button', { name: 'Aplicado' }).click()
+    await expect(page.getByRole('button', { name: 'Aplicar ahora' })).toBeVisible()
   })
 
   test('la candidatura se refleja en el listado y en el detalle', async ({ page }) => {
@@ -256,7 +257,7 @@ test.describe('Detalle y candidatura', () => {
       'aria-pressed',
       'true',
     )
-    await expect(firstJob.getByRole('button', { name: 'Aplicado' })).toBeDisabled()
+    await expect(firstJob.getByRole('button', { name: 'Aplicado' })).toBeVisible()
   })
 
   test('avisa si la oferta no existe', async ({ page }) => {

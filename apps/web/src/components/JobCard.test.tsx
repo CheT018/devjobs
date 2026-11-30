@@ -57,13 +57,18 @@ describe('JobCard', () => {
     expect(useFavoritesStore.getState().favorites).toEqual([])
   })
 
-  test('al aplicar, el botón queda desactivado y la candidatura no se duplica', async () => {
+  test('al aplicar, la candidatura no se duplica y se puede retirar', async () => {
     const user = renderCard()
 
     await user.click(screen.getByRole('button', { name: 'Aplicar' }))
 
-    expect(screen.getByRole('button', { name: 'Aplicado' })).toBeDisabled()
+    const applied = screen.getByRole('button', { name: /Aplicado/ })
     useApplicationsStore.getState().apply('job-1')
     expect(useApplicationsStore.getState().appliedJobIds).toEqual(['job-1'])
+
+    await user.click(applied)
+
+    expect(screen.getByRole('button', { name: 'Aplicar' })).toBeVisible()
+    expect(useApplicationsStore.getState().appliedJobIds).toEqual([])
   })
 })

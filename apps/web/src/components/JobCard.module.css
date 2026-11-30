@@ -31,7 +31,7 @@
 
 .meta {
   font-size: 0.875rem;
-  opacity: 0.75;
+  color: var(--text-secondary);
 }
 
 .description {
@@ -54,52 +54,23 @@
 
 .details {
   margin-right: auto;
-  color: var(--accent);
-  font-size: 1rem;
-  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.25em;
   white-space: nowrap;
+  transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
 
   &:hover {
-    text-decoration: underline;
+    color: var(--text-primary);
+    text-decoration-color: currentColor;
   }
 
   @media (min-width: 640px) {
     margin-right: 0;
-  }
-}
-
-.btnFavorite {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.5rem;
-  background: var(--button-bg);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: background-color 0.25s ease;
-
-  & svg {
-    fill: none;
-    stroke: var(--button-text);
-    width: 1.75rem;
-    height: 1.75rem;
-  }
-
-  &:hover {
-    background-color: var(--button-bg-hover);
-  }
-
-  &[aria-pressed='true'] svg {
-    fill: var(--favorite);
-  }
-}
-
-.apply {
-  background: var(--accent);
-  color: var(--on-accent);
-
-  &.applied {
-    background: var(--success);
-    pointer-events: none;
   }
 }

@@ -1,0 +1,47 @@
+.apply {
+  composes: primary from '../styles/button.module.css';
+
+  .state,
+  .action {
+    visibility: hidden;
+  }
+}
+
+/* Una sola celda para los tres textos: el botón mide lo que el más largo */
+.apply,
+.applied {
+  display: inline-grid;
+
+  > span {
+    grid-area: 1 / 1;
+  }
+}
+
+.applied {
+  background-color: var(--success);
+  color: var(--on-accent);
+
+  .label,
+  .action {
+    visibility: hidden;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--success);
+  }
+
+  &:not([data-just-applied]):hover,
+  &:not([data-just-applied]):focus-visible {
+    background-color: var(--button-bg);
+    color: var(--button-text);
+
+    .state {
+      visibility: hidden;
+    }
+
+    .action {
+      visibility: visible;
+    }
+  }
+}

@@ -1,0 +1,40 @@
+.favorite {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--field-border);
+
+  svg {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: transparent;
+    stroke: var(--text-secondary);
+    transition:
+      fill 0.2s,
+      stroke 0.2s;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--favorite-soft);
+
+    svg {
+      stroke: var(--favorite);
+    }
+  }
+
+  &[aria-pressed='true'] svg {
+    fill: var(--favorite);
+    stroke: var(--favorite);
+  }
+}
+
+.withLabel {
+  gap: 0.5rem;
+  padding-inline: 1.5rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
