@@ -10,6 +10,7 @@ import { useAsync } from './useAsync'
 export type SavedTab = 'favorites' | 'applications'
 
 const NO_JOBS: Paginated<JobSummary> = { data: [], total: 0, limit: RESULTS_PER_PAGE, offset: 0 }
+const NO_IDS: string[] = []
 
 function loadSavedJobs(query: string, signal: AbortSignal) {
   return query ? searchJobs(query, signal) : Promise.resolve(NO_JOBS)
@@ -19,8 +20,12 @@ export function useSavedJobs() {
   const [searchParams] = useSearchParams()
   const tab: SavedTab = searchParams.get('tab') === 'applications' ? 'applications' : 'favorites'
 
-  const favoriteIds = useFavoritesStore((state) => state.favorites)
-  const appliedIds = useApplicationsStore((state) => state.appliedJobIds)
+  // Solo se escucha la lista de la pestaña abierta: aplicar a una oferta desde Favoritos no
+  // cambia lo que se ve y no debe volver a pintar toda la página
+  const favoriteIds = useFavoritesStore((state) => (tab === 'favorites' ? state.favorites : NO_IDS))
+  const appliedIds = useApplicationsStore((state) =>
+    tab === 'applications' ? state.appliedJobIds : NO_IDS,
+  )
   const ids = tab === 'favorites' ? favoriteIds : appliedIds
 
   // Al quitar el último favorito de la última página, se muestra la anterior en vez de una vacía
