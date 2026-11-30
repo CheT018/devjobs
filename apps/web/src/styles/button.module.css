@@ -1,0 +1,25 @@
+.primary {
+  background-color: var(--accent-strong);
+  color: var(--on-accent);
+  box-shadow: none;
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--accent-hover);
+    box-shadow: 0 0 0 3px var(--accent-soft-hover);
+  }
+}
+
+/* En reposo no compite con el resto de controles; al pasar el ratón se rellena como .primary */
+.tonal {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+  box-shadow: none;
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--accent-strong);
+    color: var(--on-accent);
+  }
+}
