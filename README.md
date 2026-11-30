@@ -2,17 +2,17 @@
 
 [![CI](https://github.com/CheT018/devjobs/actions/workflows/ci.yml/badge.svg)](https://github.com/CheT018/devjobs/actions/workflows/ci.yml)
 
-Portal de empleo para desarrolladores. Permite buscar ofertas por texto, filtrarlas por tecnología, ubicación, modalidad y nivel de experiencia, y consultar el detalle de cada una.
+Portal de empleo para desarrolladores. Permite buscar ofertas por texto, filtrarlas por tecnología, ubicación, modalidad y nivel de experiencia, y consultar el detalle de cada una. Las ofertas se pueden marcar como favoritas o como aplicadas, y las dos listas se consultan en la página "Guardados". Tiene tema oscuro y claro.
 
 Es una aplicación full stack en un monorepo: una web en React y una API REST propia con base de datos SQLite.
 
 **Demo:** [devjobs-lilac.vercel.app](https://devjobs-lilac.vercel.app)
 
-![Portada de DevJobs](.github/screenshots/home.png)
+![Portada de DevJobs en tema oscuro](.github/screenshots/home.webp)
 
 <p>
-  <img src=".github/screenshots/detail.png" alt="Detalle de una oferta en escritorio" width="71%">
-  <img src=".github/screenshots/mobile.png" alt="Búsqueda en un móvil, con una oferta marcada como favorita" width="20.5%">
+  <img src=".github/screenshots/detail.webp" alt="Detalle de una oferta en tema claro, ya aplicada y marcada como favorita" width="71%">
+  <img src=".github/screenshots/mobile.webp" alt="Resultados de búsqueda en un móvil, con una oferta aplicada y marcada como favorita" width="20.5%">
 </p>
 
 ## Origen del proyecto
@@ -25,6 +25,16 @@ DevJobs empezó como proyecto del bootcamp de midudev en [JsCamp](https://www.js
 - Textos de la portada ajustados a lo que hace la aplicación ([#10](https://github.com/CheT018/devjobs/pull/10)).
 - Despliegue en Vercel, con la web y la API en el mismo dominio ([#11](https://github.com/CheT018/devjobs/pull/11)).
 - Imágenes base de Docker fijadas por versión y digest.
+- Aplicar a una oferta sin cuenta, en lugar del inicio de sesión simulado del curso ([#14](https://github.com/CheT018/devjobs/pull/14)).
+- Página "Guardados", con pestañas de favoritos y candidaturas. Carga cada página de ofertas en una sola petición con el nuevo filtro `ids` de la API ([#16](https://github.com/CheT018/devjobs/pull/16), [#17](https://github.com/CheT018/devjobs/pull/17)).
+- Nivel, modalidad y tecnologías visibles en las tarjetas y el detalle, y filtro de modalidad ([#18](https://github.com/CheT018/devjobs/pull/18)).
+- Paginación de 10 resultados que se acorta con puntos suspensivos, y 100 ofertas de ejemplo ([#19](https://github.com/CheT018/devjobs/pull/19), [#20](https://github.com/CheT018/devjobs/pull/20)).
+- Tests de hooks y componentes con Vitest ([#21](https://github.com/CheT018/devjobs/pull/21)).
+- Etiquetas Open Graph e imagen de vista previa para compartir el enlace ([#22](https://github.com/CheT018/devjobs/pull/22)).
+- Estilos que dependían de la estructura del HTML pasados a CSS Modules ([#24](https://github.com/CheT018/devjobs/pull/24)).
+- Esqueletos de carga en los listados y en el detalle ([#25](https://github.com/CheT018/devjobs/pull/25)).
+- Tema claro, con un botón en la cabecera que recuerda la elección ([#26](https://github.com/CheT018/devjobs/pull/26)), contraste revisado en los dos temas y opción de retirar una candidatura ([#27](https://github.com/CheT018/devjobs/pull/27)).
+- Rendimiento: al volver a una página ya vista, las ofertas aparecen sin repetir la petición, y el código del detalle se descarga al acercarse a una oferta ([#28](https://github.com/CheT018/devjobs/pull/28)).
 
 ## Stack
 
@@ -171,8 +181,3 @@ Todas son opcionales. Hay un ejemplo en `apps/api/.env.example` y otro en `apps/
 | `CORS_ORIGINS` | API | `http://localhost:5173` | Orígenes permitidos, separados por comas |
 | `ALLOW_WRITES` | API | `true`, o `false` con `NODE_ENV=production` | Permite `POST`, `PATCH` y `DELETE`; solo `true` las activa |
 | `VITE_API_URL` | Web | `/api` | URL base de la API |
-
-## Estado actual
-
-- Las rutas de escritura de la API no requieren autenticación; por eso están desactivadas en producción.
-- No hay cuentas de usuario: las candidaturas y los favoritos se guardan en el `localStorage` del navegador, no en la API.
