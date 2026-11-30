@@ -397,4 +397,21 @@ test.describe('Navegación', () => {
     await page.getByRole('link', { name: 'Volver al inicio' }).click()
     await expect(page).toHaveURL(/\/$/)
   })
+
+  test('al volver de una oferta, el listado aparece sin volver a pedirlo', async ({ page }) => {
+    await page.goto('/search')
+    await expect(jobCards(page).first()).toBeVisible()
+
+    const listRequests: string[] = []
+    page.on('request', (request) => {
+      if (request.url().includes('/api/jobs?')) listRequests.push(request.url())
+    })
+
+    await openFirstJobDetail(page)
+    await page.goBack()
+
+    await expect(jobCards(page).first()).toBeVisible()
+    await expect(page.getByRole('status')).toHaveCount(0)
+    expect(listRequests).toEqual([])
+  })
 })

@@ -3,10 +3,11 @@ import { Route, Routes } from 'react-router'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { PageLoader } from './components/PageLoader'
+import { importDetailPage } from './pages/preload'
 
 const HomePage = lazy(() => import('./pages/Home'))
 const SearchPage = lazy(() => import('./pages/Search'))
-const DetailPage = lazy(() => import('./pages/Detail'))
+const DetailPage = lazy(importDetailPage)
 const SavedPage = lazy(() => import('./pages/Saved'))
 const NotFoundPage = lazy(() => import('./pages/NotFound'))
 

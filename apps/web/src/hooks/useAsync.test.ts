@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { useAsync } from './useAsync'
 
 function deferred<T>() {
@@ -82,5 +82,72 @@ describe('useAsync', () => {
     await waitFor(() => expect(result.current.loading).toBe(false))
     expect(result.current.data).toBe('data')
     expect(load).toHaveBeenCalledTimes(2)
+  })
+
+  describe('caché', () => {
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    test('al volver a montar, muestra la respuesta guardada sin repetir la petición', async () => {
+      const load = vi.fn((key: string) => Promise.resolve(`data for ${key}`))
+
+      const first = renderHook(() => useAsync('a', load))
+      await waitFor(() => expect(first.result.current.loading).toBe(false))
+      first.unmount()
+
+      const { result } = renderHook(() => useAsync('a', load))
+
+      expect(result.current).toMatchObject({ data: 'data for a', loading: false })
+      expect(load).toHaveBeenCalledTimes(1)
+    })
+
+    test('al volver a una clave ya cargada, la muestra al instante', async () => {
+      const load = vi.fn((key: string) => Promise.resolve(`data for ${key}`))
+
+      const { result, rerender } = renderHook(({ key }) => useAsync(key, load), {
+        initialProps: { key: 'a' },
+      })
+      await waitFor(() => expect(result.current.loading).toBe(false))
+      rerender({ key: 'b' })
+      await waitFor(() => expect(result.current.data).toBe('data for b'))
+
+      rerender({ key: 'a' })
+
+      expect(result.current).toMatchObject({ data: 'data for a', loading: false })
+      expect(load).toHaveBeenCalledTimes(2)
+    })
+
+    test('no guarda los errores', async () => {
+      const load = vi
+        .fn<(key: string, signal: AbortSignal) => Promise<string>>()
+        .mockRejectedValueOnce(new Error('Network error'))
+        .mockResolvedValueOnce('data')
+
+      const first = renderHook(() => useAsync('a', load))
+      await waitFor(() => expect(first.result.current.error).not.toBeNull())
+      first.unmount()
+
+      const { result } = renderHook(() => useAsync('a', load))
+
+      expect(result.current.loading).toBe(true)
+      await waitFor(() => expect(result.current.data).toBe('data'))
+    })
+
+    test('vuelve a pedir la respuesta cuando ha caducado', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      const load = vi.fn((key: string) => Promise.resolve(`data for ${key}`))
+
+      const first = renderHook(() => useAsync('a', load))
+      await waitFor(() => expect(first.result.current.loading).toBe(false))
+      first.unmount()
+
+      vi.advanceTimersByTime(5 * 60 * 1000)
+      const { result } = renderHook(() => useAsync('a', load))
+
+      expect(result.current.loading).toBe(true)
+      await waitFor(() => expect(result.current.loading).toBe(false))
+      expect(load).toHaveBeenCalledTimes(2)
+    })
   })
 })

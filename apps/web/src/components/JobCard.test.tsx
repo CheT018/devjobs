@@ -2,10 +2,13 @@ import type { JobSummary } from '@devjobs/shared'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { beforeEach, describe, expect, test } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { preloadDetailPage } from '../pages/preload'
 import { useApplicationsStore } from '../store/applicationsStore'
 import { useFavoritesStore } from '../store/favoritesStore'
 import { JobCard } from './JobCard'
+
+vi.mock('../pages/preload', () => ({ preloadDetailPage: vi.fn() }))
 
 const JOB: JobSummary = {
   id: 'job-1',
@@ -29,6 +32,7 @@ describe('JobCard', () => {
   beforeEach(() => {
     useFavoritesStore.setState({ favorites: [] })
     useApplicationsStore.setState({ appliedJobIds: [] })
+    vi.mocked(preloadDetailPage).mockClear()
   })
 
   test('muestra la oferta y enlaza a su detalle', () => {
@@ -70,5 +74,16 @@ describe('JobCard', () => {
 
     expect(screen.getByRole('button', { name: 'Aplicar' })).toBeVisible()
     expect(useApplicationsStore.getState().appliedJobIds).toEqual([])
+  })
+
+  test('precarga la página de detalle al pasar el ratón o al enfocar un enlace', async () => {
+    const user = renderCard()
+
+    await user.hover(screen.getByRole('link', { name: 'Ver detalles' }))
+    expect(preloadDetailPage).toHaveBeenCalledTimes(1)
+
+    await user.tab()
+    expect(screen.getByRole('link', { name: JOB.title })).toHaveFocus()
+    expect(preloadDetailPage).toHaveBeenCalledTimes(2)
   })
 })
