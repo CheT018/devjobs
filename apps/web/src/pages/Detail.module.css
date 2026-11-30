@@ -1,6 +1,7 @@
 /*
- * Columna centrada de unos 42rem de texto (≈ 80 caracteres por línea), con
- * márgenes que crecen con la pantalla. El max-width incluye el padding.
+ * El texto se queda en unos 42rem (≈ 80 caracteres por línea). En pantallas
+ * anchas, las acciones pasan a una columna lateral en vez de ensanchar el texto.
+ * El max-width incluye el padding.
  */
 .page {
   width: 100%;
@@ -10,6 +11,27 @@
 
   @media (min-width: 640px) {
     padding-inline: 2rem;
+  }
+
+  @media (min-width: 1024px) {
+    max-width: calc(42rem + 3rem + 18rem + 2 * 2rem);
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-areas:
+    'header'
+    'aside'
+    'body';
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 42rem) 18rem;
+    grid-template-areas:
+      'header aside'
+      'body aside';
+    column-gap: 3rem;
+    align-items: start;
   }
 }
 
@@ -57,13 +79,15 @@
   transition: color 0.2s;
 }
 
-.breadcrumbButton:focus {
+.breadcrumbButton:hover,
+.breadcrumbButton:focus-visible {
   color: var(--text-primary);
-  outline: none;
 }
 
-.breadcrumbButton:hover {
-  color: var(--text-primary);
+.breadcrumbButton:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
 }
 
 .breadcrumbSeparator {
@@ -74,22 +98,34 @@
   color: var(--text-primary);
 }
 
-/* En móvil se apila para que el botón no se salga de la pantalla */
 .header {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: space-between;
+  grid-area: header;
   margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
   border-bottom: 1px solid var(--border);
 }
 
-@media (min-width: 640px) {
-  .header {
-    flex-direction: row;
-    align-items: center;
-    gap: 2rem;
+/* En pantallas anchas acompaña al scroll; debajo de la cabecera fija */
+.aside {
+  grid-area: aside;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 2.5rem;
+
+  @media (min-width: 1024px) {
+    position: sticky;
+    top: 5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background-color: var(--card-bg);
+    box-shadow: 0 1px 3px 0 var(--card-shadow);
   }
+}
+
+.body {
+  grid-area: body;
 }
 
 .title {
@@ -107,39 +143,12 @@
 }
 
 .applyButton {
-  width: 100%;
-  background: var(--accent);
-  color: var(--on-accent);
-  border: none;
   font-weight: 600;
-  padding: 0.75rem 2rem;
-  border-radius: 0.5rem;
-  margin-block: 2rem;
-  transition: background-color 0.2s;
-  cursor: pointer;
-}
-
-.applyButton:hover {
-  background-color: var(--accent-hover);
-}
-
-.applyButton:disabled {
-  background-color: var(--disabled);
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.applyButton:disabled:hover {
-  background-color: var(--disabled);
 }
 
 @media (min-width: 640px) {
   .title {
     font-size: 2.25rem;
-  }
-
-  .applyButton {
-    width: auto;
   }
 }
 
@@ -199,10 +208,9 @@
     width: 1.15rem;
     height: 1.15rem;
     border-radius: 50%;
-    border: 1.5px solid #3b82f6;
-    background-color: rgb(59 130 246 / 0.08);
-
-    background-image: url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2224%22%20height=%2224%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%233b82f6%22%20stroke-width=%223.5%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20stroke=%22none%22%20d=%22M0%200h24v24H0z%22%20fill=%22none%22%20/%3E%3Cpath%20d=%22M5%2012l5%205l10%20-10%22%20/%3E%3C/svg%3E');
+    border: 1.5px solid var(--accent);
+    background-color: var(--accent-soft);
+    background-image: var(--list-check);
     background-repeat: no-repeat;
     background-position: center;
     background-size: 0.75rem;
@@ -214,10 +222,6 @@
   width: 14rem;
   height: 0.875rem;
   margin-block: 0.3rem 2.3rem;
-}
-
-.skeletonHeading {
-  flex: 1;
 }
 
 .skeletonTitle {
@@ -249,13 +253,8 @@
 
 .skeletonButton {
   composes: block from '../components/Skeleton.module.css';
-  height: 2.75rem;
-  margin-block: 2rem;
+  height: 3.1rem;
   border-radius: 0.5rem;
-
-  @media (min-width: 640px) {
-    width: 9rem;
-  }
 }
 
 .skeletonSectionTitle {

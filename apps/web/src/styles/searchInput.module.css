@@ -11,6 +11,11 @@
   font-family: inherit;
 
   &::placeholder {
-    color: #64748b;
+    color: var(--text-muted);
+  }
+
+  /* Chrome añade su propia X a los campos de búsqueda */
+  &::-webkit-search-cancel-button {
+    appearance: none;
   }
 }

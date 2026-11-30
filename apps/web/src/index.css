@@ -8,8 +8,8 @@
   color-scheme: dark;
 
   --background: #06182a;
-  --header-bg: var(--background);
-  --surface: transparent;
+  --header-bg: rgba(6, 24, 42, 0.85);
+  --surface: var(--background);
   --card-bg: #1e293b;
   --input-bg: #1e293b;
   --border: rgba(255, 255, 255, 0.1);
@@ -22,19 +22,25 @@
   --text-muted: #94a3b8;
 
   --accent: #09f;
-  --accent-hover: #0086e6cc;
+  --accent-strong: #0070c0;
+  --accent-hover: #00528f;
   --accent-soft: rgba(0, 153, 255, 0.15);
+  --accent-soft-hover: rgba(0, 153, 255, 0.25);
   --accent-muted: rgba(0, 153, 255, 0.3);
+  --accent-text: #4db8ff;
   --on-accent: #fff;
-  --nav-link: #288ed1;
 
   --button-bg: #3b4550;
   --button-bg-hover: #0d5ba8;
   --button-text: #fff;
+  --button-border: transparent;
+  --field-border: rgba(255, 255, 255, 0.15);
   --focus-ring: #fff;
-  --disabled: #666;
-  --success: #4caf50;
+  --success: #2e7d32;
   --favorite: #f43f5e;
+  --favorite-soft: rgba(244, 63, 94, 0.12);
+  --hover-bg: rgba(255, 255, 255, 0.08);
+  --tag-bg: rgba(255, 255, 255, 0.08);
 
   --select-bg: #242d3a;
   --select-text: #ddd;
@@ -43,58 +49,81 @@
   --pagination-hover-bg: #fff;
   --pagination-hover-text: #3b4550;
   --code-bg: rgba(255, 255, 255, 0.1);
+  --list-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2309f' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E");
   --spinner-track: #e2e8f0;
   --skeleton: rgba(255, 255, 255, 0.06);
   --skeleton-highlight: rgba(255, 255, 255, 0.12);
   --hero-image-opacity: 1;
+  --glow-accent: rgba(0, 87, 184, 0.12);
+  --glow-indigo: rgba(60, 74, 148, 0.1);
+  --glow-cyan: rgba(12, 87, 108, 0.06);
+  --grain: rgba(148, 163, 184, 0.05);
+  --header-texture: rgba(255, 255, 255, 0.08);
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --background: #f1f5f9;
-  --header-bg: #ffffff;
-  --surface: #ffffff;
-  --card-bg: #ffffff;
-  --input-bg: #ffffff;
-  --border: rgba(15, 23, 42, 0.1);
-  --divider: rgba(15, 23, 42, 0.12);
-  --shadow: rgba(15, 23, 42, 0.12);
-  --card-shadow: rgba(15, 23, 42, 0.12);
+  --background: #e3e8ef;
+  --header-bg: rgba(248, 250, 252, 0.85);
+  --surface: var(--background);
+  --card-bg: #dbe1e9;
+  --input-bg: #f3f6f9;
+  --border: rgba(15, 23, 42, 0.15);
+  --divider: rgba(15, 23, 42, 0.15);
+  --shadow: rgba(15, 23, 42, 0.08);
+  --card-shadow: rgba(15, 23, 42, 0.08);
 
   --text-primary: #0f172a;
   --text-secondary: #334155;
-  --text-muted: #58677d;
+  --text-muted: #526175;
 
-  --accent: #0072c6;
-  --accent-hover: #005fa3;
+  --accent: #0067b3;
+  --accent-strong: #0072c6;
+  --accent-hover: #00528f;
   --accent-soft: rgba(0, 114, 198, 0.1);
+  --accent-soft-hover: rgba(0, 114, 198, 0.18);
   --accent-muted: rgba(0, 114, 198, 0.12);
+  --accent-text: #005799;
   --on-accent: #fff;
-  --nav-link: #0072c6;
 
   --button-bg: #e2e8f0;
   --button-bg-hover: #cbd5e1;
   --button-text: #0f172a;
+  --button-border: rgba(15, 23, 42, 0.15);
+  --field-border: #94a3b8;
   --focus-ring: #0f172a;
-  --disabled: #94a3b8;
-  --success: #2e7d32;
   --favorite: #e11d48;
+  --favorite-soft: rgba(225, 29, 72, 0.08);
+  --hover-bg: rgba(15, 23, 42, 0.1);
+  --tag-bg: rgba(15, 23, 42, 0.06);
 
-  --select-bg: #ffffff;
+  --select-bg: #f3f6f9;
   --select-text: #334155;
   --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
 
-  --pagination-hover-bg: #e2e8f0;
+  --pagination-hover-bg: #cbd5e1;
   --pagination-hover-text: #0f172a;
   --code-bg: rgba(15, 23, 42, 0.06);
+  --list-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%230072c6' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E");
   --spinner-track: #cbd5e1;
   --skeleton: rgba(15, 23, 42, 0.06);
   --skeleton-highlight: rgba(15, 23, 42, 0.11);
-  --hero-image-opacity: 0.35;
+  --hero-image-opacity: 0.55;
+  --glow-accent: rgba(0, 87, 184, 0.1);
+  --glow-indigo: rgba(67, 56, 202, 0.08);
+  --glow-cyan: rgba(14, 116, 144, 0.06);
+  --grain: rgba(100, 116, 139, 0.06);
+  --header-texture: rgba(15, 23, 42, 0.1);
+}
+
+/* Deja sitio a la cabecera fija al saltar a un elemento con el teclado */
+html {
+  scroll-padding-top: 4rem;
 }
 
 body {
+  position: relative;
   font-family: system-ui;
   background-color: var(--background);
   color: var(--text-primary);
@@ -102,6 +131,36 @@ body {
   display: flex;
   flex-direction: column;
   line-height: 1.6;
+}
+
+/*
+ * Luces difusas arriba (body::before) y grano por toda la página (body::after),
+ * detrás del contenido y por encima de la foto del hero (ver Home.module.css).
+ */
+body::before,
+body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Radios verticales en px: en % dependerían del alto de la página y cambiarían de una a otra */
+body::before {
+  background:
+    radial-gradient(45% 1500px at 10% 0, var(--glow-accent), transparent 70%),
+    radial-gradient(40% 1350px at 90% 270px, var(--glow-indigo), transparent 70%),
+    radial-gradient(50% 450px at 50% 0, var(--glow-cyan), transparent 75%);
+}
+
+/*
+ * El ruido es una máscara, así el grano toma el color de --grain en cada tema.
+ * La matriz sube el contraste del ruido para que salgan motas sueltas y no un velo.
+ */
+body::after {
+  background-color: var(--grain);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 -1.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 h1 {
@@ -125,10 +184,14 @@ button {
   font-family: inherit;
   font-size: 1rem;
   white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--button-border);
 
   &:hover,
-  &:focus {
+  &:focus-visible {
     background-color: var(--button-bg-hover);
+  }
+
+  &:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }

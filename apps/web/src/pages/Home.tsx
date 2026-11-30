@@ -53,7 +53,9 @@ export default function HomePage() {
               placeholder="Buscar empleos por título, habilidad o empresa"
             />
 
-            <button type="submit">Buscar</button>
+            <button type="submit" className={styles.searchButton}>
+              Buscar
+            </button>
           </div>
         </form>
       </section>

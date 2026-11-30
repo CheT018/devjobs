@@ -3,9 +3,10 @@ import DOMPurify from 'dompurify'
 import { useMemo } from 'react'
 import { Link, useParams } from 'react-router'
 import snarkdown from 'snarkdown'
+import { ApplyButton } from '../components/ApplyButton'
+import { FavoriteButton } from '../components/FavoriteButton'
 import { JobTags } from '../components/JobTags'
 import skeleton from '../components/Skeleton.module.css'
-import { useApplication } from '../hooks/useApplication'
 import { useJob } from '../hooks/useJob'
 import styles from './Detail.module.css'
 
@@ -19,16 +20,6 @@ function JobSection({ title, content }: { title: string; content?: string }) {
       <h2 className={styles.sectionTitle}>{title}</h2>
       <div className={styles.sectionContent} dangerouslySetInnerHTML={{ __html: html }} />
     </section>
-  )
-}
-
-function DetailApplyButton({ jobId }: { jobId: string }) {
-  const { hasApplied, apply } = useApplication(jobId)
-
-  return (
-    <button onClick={apply} disabled={hasApplied} className={styles.applyButton}>
-      {hasApplied ? 'Aplicado' : 'Aplicar ahora'}
-    </button>
   )
 }
 
@@ -48,21 +39,27 @@ function JobDetail({ job }: { job: Job }) {
         </nav>
       </div>
 
-      <header className={styles.header}>
-        <div>
+      <div className={styles.layout}>
+        <header className={styles.header}>
           <h1 className={styles.title}>{job.title}</h1>
           <p className={styles.meta}>
             {job.company} · {job.location}
           </p>
           <JobTags data={job.data} />
-        </div>
-        <DetailApplyButton jobId={job.id} />
-      </header>
+        </header>
 
-      <JobSection title="Descripción del puesto" content={job.content?.description} />
-      <JobSection title="Responsabilidades" content={job.content?.responsibilities} />
-      <JobSection title="Requisitos" content={job.content?.requirements} />
-      <JobSection title="Acerca de la empresa" content={job.content?.about} />
+        <aside className={styles.aside} aria-label="Acciones de la oferta">
+          <ApplyButton jobId={job.id} label="Aplicar ahora" className={styles.applyButton} />
+          <FavoriteButton jobId={job.id} showLabel />
+        </aside>
+
+        <div className={styles.body}>
+          <JobSection title="Descripción del puesto" content={job.content?.description} />
+          <JobSection title="Responsabilidades" content={job.content?.responsibilities} />
+          <JobSection title="Requisitos" content={job.content?.requirements} />
+          <JobSection title="Acerca de la empresa" content={job.content?.about} />
+        </div>
+      </div>
     </>
   )
 }
@@ -79,8 +76,8 @@ function JobDetailSkeleton() {
           <span className={styles.skeletonBreadcrumb} />
         </div>
 
-        <div className={styles.header}>
-          <div className={styles.skeletonHeading}>
+        <div className={styles.layout}>
+          <div className={styles.header}>
             <span className={styles.skeletonTitle} />
             <span className={styles.skeletonTitle} />
             <span className={styles.skeletonMeta} />
@@ -90,17 +87,23 @@ function JobDetailSkeleton() {
               <span className={skeleton.pill} />
             </span>
           </div>
-          <span className={styles.skeletonButton} />
-        </div>
 
-        {SKELETON_SECTIONS.map((lines, index) => (
-          <div key={index} className={styles.section}>
-            <span className={styles.skeletonSectionTitle} />
-            {Array.from({ length: lines }, (_, line) => (
-              <span key={line} className={styles.skeletonLine} />
+          <div className={styles.aside}>
+            <span className={styles.skeletonButton} />
+            <span className={styles.skeletonButton} />
+          </div>
+
+          <div className={styles.body}>
+            {SKELETON_SECTIONS.map((lines, index) => (
+              <div key={index} className={styles.section}>
+                <span className={styles.skeletonSectionTitle} />
+                {Array.from({ length: lines }, (_, line) => (
+                  <span key={line} className={styles.skeletonLine} />
+                ))}
+              </div>
             ))}
           </div>
-        ))}
+        </div>
       </div>
     </div>
   )

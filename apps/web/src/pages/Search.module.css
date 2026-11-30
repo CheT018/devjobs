@@ -1,6 +1,5 @@
 .section {
   padding: 2rem 1rem 0;
-  background-color: var(--background);
 }
 
 .heading {
@@ -19,7 +18,7 @@
   max-width: 1280px;
   margin: 0 auto;
   text-align: center;
-  opacity: 0.8;
+  color: var(--text-secondary);
 
   button {
     margin-top: 1rem;

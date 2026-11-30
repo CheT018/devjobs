@@ -90,7 +90,9 @@ describe('SearchFormSection', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Limpiar búsqueda' }))
 
     expect(input).toHaveValue('')
+    expect(input).toHaveFocus()
     expect(onTextChange).toHaveBeenCalledExactlyOnceWith('')
+    expect(screen.queryByRole('button', { name: 'Limpiar búsqueda' })).not.toBeInTheDocument()
   })
 
   test('refleja el texto cuando cambia desde fuera, por ejemplo al navegar atrás', () => {

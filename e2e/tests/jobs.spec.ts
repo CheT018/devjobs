@@ -207,7 +207,7 @@ test.describe('Detalle y candidatura', () => {
     await expect(detailTags.getByRole('listitem')).toHaveText(expectedTags)
   })
 
-  test('permite aplicar desde el detalle', async ({ page }) => {
+  test('permite aplicar y retirar la candidatura desde el detalle', async ({ page }) => {
     await searchFromHome(page, 'JavaScript')
     await expect(page).toHaveURL(/\/search\?text=JavaScript/)
 
@@ -215,7 +215,8 @@ test.describe('Detalle y candidatura', () => {
 
     await openFirstJobDetail(page)
     await page.getByRole('button', { name: 'Aplicar ahora' }).click()
-    await expect(page.getByRole('button', { name: 'Aplicado' })).toBeDisabled()
+    await page.getByRole('button', { name: 'Aplicado' }).click()
+    await expect(page.getByRole('button', { name: 'Aplicar ahora' })).toBeVisible()
   })
 
   test('la candidatura se refleja en el listado y en el detalle', async ({ page }) => {
@@ -256,7 +257,7 @@ test.describe('Detalle y candidatura', () => {
       'aria-pressed',
       'true',
     )
-    await expect(firstJob.getByRole('button', { name: 'Aplicado' })).toBeDisabled()
+    await expect(firstJob.getByRole('button', { name: 'Aplicado' })).toBeVisible()
   })
 
   test('avisa si la oferta no existe', async ({ page }) => {
@@ -365,28 +366,25 @@ test.describe('Diseño adaptable', () => {
 })
 
 test.describe('Tema', () => {
-  test('sigue el tema del sistema', async ({ page }) => {
+  test('usa el tema oscuro por defecto aunque el sistema use el claro', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' })
     await page.goto('/')
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-
-    await page.emulateMedia({ colorScheme: 'dark' })
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'light')
+    await expect(page.getByRole('button', { name: 'Activar tema claro' })).toBeVisible()
   })
 
-  test('recuerda el tema elegido aunque el sistema use otro', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'dark' })
+  test('recuerda el tema elegido al recargar', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: 'Activar tema claro' }).click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-    await expect(page.getByRole('button', { name: 'Activar tema oscuro' })).toBeVisible()
+    await page.getByRole('button', { name: 'Activar tema oscuro' }).click()
 
-    await page.emulateMedia({ colorScheme: 'light' })
-    await page.emulateMedia({ colorScheme: 'dark' })
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await page.reload()
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'light')
+    await expect(page.getByRole('button', { name: 'Activar tema claro' })).toBeVisible()
   })
 })
 

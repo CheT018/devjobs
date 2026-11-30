@@ -58,6 +58,7 @@ export function SearchFormSection({
   onFiltersChange,
 }: SearchFormSectionProps) {
   const { inputText, change, commitNow } = useDebouncedText(text, onTextChange)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
@@ -94,6 +95,7 @@ export function SearchFormSection({
           </svg>
 
           <input
+            ref={inputRef}
             className={searchInput.input}
             type="search"
             name="text"
@@ -103,9 +105,32 @@ export function SearchFormSection({
             onChange={(event) => change(event.target.value)}
           />
 
-          <button type="button" aria-label="Limpiar búsqueda" onClick={() => commitNow('')}>
-            ✖︎
-          </button>
+          {inputText && (
+            <button
+              type="button"
+              className={styles.clear}
+              aria-label="Limpiar búsqueda"
+              title="Limpiar búsqueda"
+              onClick={() => {
+                commitNow('')
+                // El botón desaparece al vaciar el campo: el foco vuelve al campo en vez de perderse
+                inputRef.current?.focus()
+              }}
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M18 6l-12 12" />
+                <path d="M6 6l12 12" />
+              </svg>
+            </button>
+          )}
         </div>
 
         <div className={styles.filters}>

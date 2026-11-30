@@ -1,0 +1,37 @@
+import { useFavoritesStore } from '../store/favoritesStore'
+import styles from './FavoriteButton.module.css'
+
+interface FavoriteButtonProps {
+  jobId: string
+  showLabel?: boolean
+}
+
+export function FavoriteButton({ jobId, showLabel = false }: FavoriteButtonProps) {
+  const isFavorite = useFavoritesStore((state) => state.favorites.includes(jobId))
+  const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite)
+
+  const label = isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos'
+
+  return (
+    <button
+      onClick={() => toggleFavorite(jobId)}
+      className={showLabel ? `${styles.favorite} ${styles.withLabel}` : styles.favorite}
+      aria-label={showLabel ? undefined : label}
+      aria-pressed={isFavorite}
+      title={showLabel ? undefined : label}
+    >
+      <svg
+        aria-hidden="true"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" />
+      </svg>
+      {showLabel && label}
+    </button>
+  )
+}
