@@ -6,6 +6,15 @@
   z-index: 30;
   width: min(calc(100vw - 2rem), 30rem);
   pointer-events: none;
+
+  @media (min-width: 640px) {
+    left: auto;
+    right: 1.5rem;
+    bottom: 4.25rem;
+    transform: none;
+    width: fit-content;
+    max-width: min(calc(100vw - 3rem), 34rem);
+  }
 }
 
 /* En detalle móvil (<1024px) evita solapar la barra inferior sticky de acciones */

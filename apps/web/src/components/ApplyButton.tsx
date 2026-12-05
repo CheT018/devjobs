@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { useApplication } from '../hooks/useApplication'
 import { useToastStore } from '../store/toastStore'
 import styles from './ApplyButton.module.css'
 
 interface ApplyButtonProps {
   jobId: string
+  describedBy?: string
   label?: string
   variant?: 'primary' | 'tonal'
   className?: string
@@ -11,15 +13,18 @@ interface ApplyButtonProps {
 
 export function ApplyButton({
   jobId,
+  describedBy,
   label = 'Aplicar',
   variant = 'primary',
   className = '',
 }: ApplyButtonProps) {
   const { hasApplied, apply, withdraw } = useApplication(jobId)
   const showToast = useToastStore((state) => state.show)
+  const [justApplied, setJustApplied] = useState(false)
 
   const handleClick = () => {
     if (hasApplied) {
+      setJustApplied(false)
       withdraw()
       showToast({
         message: 'Candidatura retirada.',
@@ -28,6 +33,7 @@ export function ApplyButton({
       })
       return
     }
+    setJustApplied(true)
     apply()
     showToast({
       message: 'Candidatura guardada en este navegador.',
@@ -41,8 +47,12 @@ export function ApplyButton({
       <button
         type="button"
         className={`${styles.applied} ${className}`}
+        data-just-applied={justApplied ? 'true' : undefined}
         onClick={handleClick}
+        onPointerLeave={() => setJustApplied(false)}
+        onBlur={() => setJustApplied(false)}
         aria-label="Aplicado, retirar candidatura"
+        aria-describedby={describedBy}
         title="Retirar candidatura"
       >
         <svg
@@ -74,6 +84,7 @@ export function ApplyButton({
       type="button"
       className={`${variant === 'tonal' ? styles.applyTonal : styles.apply} ${className}`}
       onClick={handleClick}
+      aria-describedby={describedBy}
     >
       {label}
     </button>

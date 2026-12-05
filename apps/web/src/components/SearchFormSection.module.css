@@ -146,17 +146,11 @@
     cursor: not-allowed;
   }
 
+  /* El énfasis cobalto se concentra en los chips activos (.activeChip); el select usa tinta y borde neutros */
   &[data-active='true'] {
-    border-color: var(--accent);
-    background-color: var(--accent-soft);
-    background-image: var(--select-arrow-active);
-    color: var(--accent-text);
+    border-color: var(--text-muted);
+    color: var(--text-primary);
     font-weight: 600;
-
-    &:hover {
-      background-color: var(--accent-soft-hover);
-      color: var(--accent-text);
-    }
   }
 }
 

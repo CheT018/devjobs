@@ -22,6 +22,8 @@ export default function App() {
         Saltar al contenido principal
       </a>
 
+      <UndoToast />
+
       <Header />
 
       <Suspense fallback={<PageLoader />}>
@@ -35,7 +37,6 @@ export default function App() {
       </Suspense>
 
       <Footer />
-      <UndoToast />
     </>
   )
 }

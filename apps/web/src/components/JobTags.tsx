@@ -1,4 +1,5 @@
 import type { JobData } from '@devjobs/shared'
+import { useId } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import {
   formatTechnologyLabel,
@@ -7,6 +8,7 @@ import {
   MODALITY_OPTIONS,
 } from '../constants/filters'
 import styles from './JobTags.module.css'
+import skeleton from './Skeleton.module.css'
 
 type TagParam = 'level' | 'modality' | 'technology'
 
@@ -37,6 +39,8 @@ function selectVisibleTechnologies(
 }
 
 export function JobTags({ data, maxTechnologies }: JobTagsProps) {
+  const addFilterId = useId()
+  const removeFilterId = useId()
   const { pathname } = useLocation()
   const [searchParams] = useSearchParams()
   const isSearchRoute = pathname === '/search'
@@ -83,51 +87,73 @@ export function JobTags({ data, maxTechnologies }: JobTagsProps) {
     }
   }
 
+  const levelLabel = getLabel(LEVEL_OPTIONS, data.level)
+  const modalityLabel = getLabel(MODALITY_OPTIONS, data.modality)
+
   return (
-    <ul className={styles.tags} aria-label="Etiquetas">
-      <li>
-        <Link
-          to={buildTagUrl('level', data.level)}
-          className={styles.meta}
-          data-active={levelActive ? 'true' : undefined}
-          aria-current={levelActive ? 'true' : undefined}
-          onClick={handleTagClick}
-        >
-          {getLabel(LEVEL_OPTIONS, data.level)}
-        </Link>
-      </li>
-      <li>
-        <Link
-          to={buildTagUrl('modality', data.modality)}
-          className={styles.meta}
-          data-active={modalityActive ? 'true' : undefined}
-          aria-current={modalityActive ? 'true' : undefined}
-          onClick={handleTagClick}
-        >
-          {getLabel(MODALITY_OPTIONS, data.modality)}
-        </Link>
-      </li>
-      {visibleTechnologies.map((technology) => {
-        const techActive = isActive('technology', technology)
-        return (
-          <li key={technology}>
-            <Link
-              to={buildTagUrl('technology', technology)}
-              className={styles.tag}
-              data-active={techActive ? 'true' : undefined}
-              aria-current={techActive ? 'true' : undefined}
-              onClick={handleTagClick}
-            >
-              {formatTechnologyLabel(technology)}
-            </Link>
-          </li>
-        )
-      })}
-      {hiddenCount > 0 && (
-        <li className={styles.more} aria-label={`y ${hiddenCount} tecnologías más`}>
-          +{hiddenCount}
+    <>
+      <ul className={styles.tags} aria-label="Etiquetas">
+        <li>
+          <Link
+            to={buildTagUrl('level', data.level)}
+            className={styles.meta}
+            data-active={levelActive ? 'true' : undefined}
+            aria-current={levelActive ? 'true' : undefined}
+            aria-describedby={levelActive ? removeFilterId : addFilterId}
+            title={levelActive ? `Quitar filtro: ${levelLabel}` : `Filtrar por ${levelLabel}`}
+            onClick={handleTagClick}
+          >
+            {levelLabel}
+          </Link>
         </li>
+        <li>
+          <Link
+            to={buildTagUrl('modality', data.modality)}
+            className={styles.meta}
+            data-active={modalityActive ? 'true' : undefined}
+            aria-current={modalityActive ? 'true' : undefined}
+            aria-describedby={modalityActive ? removeFilterId : addFilterId}
+            title={
+              modalityActive ? `Quitar filtro: ${modalityLabel}` : `Filtrar por ${modalityLabel}`
+            }
+            onClick={handleTagClick}
+          >
+            {modalityLabel}
+          </Link>
+        </li>
+        {visibleTechnologies.map((technology) => {
+          const techActive = isActive('technology', technology)
+          const techLabel = formatTechnologyLabel(technology)
+          return (
+            <li key={technology}>
+              <Link
+                to={buildTagUrl('technology', technology)}
+                className={styles.tag}
+                data-active={techActive ? 'true' : undefined}
+                aria-current={techActive ? 'true' : undefined}
+                aria-describedby={techActive ? removeFilterId : addFilterId}
+                title={techActive ? `Quitar filtro: ${techLabel}` : `Filtrar por ${techLabel}`}
+                onClick={handleTagClick}
+              >
+                {techLabel}
+              </Link>
+            </li>
+          )
+        })}
+        {hiddenCount > 0 && (
+          <li className={styles.more} aria-label={`y ${hiddenCount} tecnologías más`}>
+            +{hiddenCount}
+          </li>
+        )}
+      </ul>
+      <span id={addFilterId} className={skeleton.visuallyHidden}>
+        {isSearchRoute ? 'Añadir filtro a la búsqueda' : 'Filtrar empleos por esta etiqueta'}
+      </span>
+      {isSearchRoute && (
+        <span id={removeFilterId} className={skeleton.visuallyHidden}>
+          Quitar filtro activo
+        </span>
       )}
-    </ul>
+    </>
   )
 }

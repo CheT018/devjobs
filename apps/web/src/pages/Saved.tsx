@@ -39,12 +39,19 @@ export default function SavedPage() {
   const emptyLinkRef = useRef<HTMLAnchorElement>(null)
   const pendingFocusIndexRef = useRef<number | null>(null)
   const prevJobCountRef = useRef(jobs.length)
+  const prevTabRef = useRef(tab)
 
   // Cuando el usuario quita una oferta en Guardados, la tarjeta se desmonta: movemos el foco
   // a la tarjeta vecina o al enlace del estado vacío para que no quede huérfano en <body>.
   useEffect(() => {
     const prevCount = prevJobCountRef.current
     prevJobCountRef.current = jobs.length
+
+    if (prevTabRef.current !== tab) {
+      prevTabRef.current = tab
+      pendingFocusIndexRef.current = null
+      return
+    }
 
     if (pendingFocusIndexRef.current === null) return
     if (jobs.length >= prevCount && !isEmpty) return
@@ -63,12 +70,19 @@ export default function SavedPage() {
     const clamped = Math.min(targetIndex, articles.length - 1)
     const focusTarget = articles[clamped]?.querySelector<HTMLElement>('a, button')
     focusTarget?.focus()
-  }, [jobs.length, isEmpty])
+  }, [jobs.length, isEmpty, tab])
 
   const handleInteractionCapture = (event: MouseEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement | null
     const button = target?.closest('button')
     if (!button) return
+
+    // Solo registra foco pendiente cuando la acción pulsada desmonta la tarjeta de la pestaña activa
+    const removesCard =
+      tab === 'favorites'
+        ? button.getAttribute('aria-pressed') === 'true'
+        : Boolean(button.getAttribute('aria-label')?.startsWith('Aplicado'))
+    if (!removesCard) return
 
     const article = button.closest('article')
     if (!article || !resultsRef.current) return

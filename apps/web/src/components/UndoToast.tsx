@@ -1,8 +1,10 @@
-import { useEffect, useState, type FocusEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FocusEvent } from 'react'
 import { useToastStore } from '../store/toastStore'
+import skeleton from './Skeleton.module.css'
 import styles from './UndoToast.module.css'
 
-const TOAST_DURATION_MS = 6000
+const INFO_TOAST_DURATION_MS = 6000
+const UNDO_TOAST_DURATION_MS = 9000
 
 function isEditableElement(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
@@ -16,18 +18,52 @@ export function UndoToast() {
   const dismiss = useToastStore((state) => state.dismiss)
   const [paused, setPaused] = useState(false)
   const [lastToastId, setLastToastId] = useState<number | null>(null)
+  const toastRef = useRef<HTMLDivElement>(null)
+  const undoButtonRef = useRef<HTMLButtonElement>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
 
   if ((toast?.id ?? null) !== lastToastId) {
     setLastToastId(toast?.id ?? null)
     setPaused(false)
   }
 
+  const restoreFocusIfInside = useCallback(() => {
+    const previous = previousFocusRef.current
+    previousFocusRef.current = null
+    if (toastRef.current?.contains(document.activeElement) && previous?.isConnected) {
+      previous.focus()
+    }
+  }, [])
+
+  const handleDismiss = useCallback(() => {
+    restoreFocusIfInside()
+    dismiss()
+  }, [dismiss, restoreFocusIfInside])
+
+  const handleUndo = useCallback(() => {
+    toast?.onUndo?.()
+    handleDismiss()
+  }, [toast, handleDismiss])
+
   useEffect(() => {
     if (!toast) return
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        dismiss()
+        handleDismiss()
+        return
+      }
+
+      if (event.key === 'F6' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault()
+        if (
+          document.activeElement instanceof HTMLElement &&
+          !toastRef.current?.contains(document.activeElement)
+        ) {
+          previousFocusRef.current = document.activeElement
+        }
+        ;(undoButtonRef.current ?? closeButtonRef.current)?.focus()
         return
       }
 
@@ -40,24 +76,19 @@ export function UndoToast() {
         !isEditableElement(event.target)
       ) {
         event.preventDefault()
-        toast.onUndo()
-        dismiss()
+        handleUndo()
       }
     }
     window.addEventListener('keydown', onKeyDown)
 
-    const timer = paused ? undefined : setTimeout(dismiss, TOAST_DURATION_MS)
+    const duration = toast.onUndo ? UNDO_TOAST_DURATION_MS : INFO_TOAST_DURATION_MS
+    const timer = paused ? undefined : setTimeout(handleDismiss, duration)
 
     return () => {
       if (timer !== undefined) clearTimeout(timer)
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [toast, paused, dismiss])
-
-  const handleUndo = () => {
-    toast?.onUndo?.()
-    dismiss()
-  }
+  }, [toast, paused, handleDismiss, handleUndo])
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) {
@@ -68,50 +99,61 @@ export function UndoToast() {
   return (
     <div className={styles.region} aria-live="polite" aria-atomic="true">
       {toast && (
-        <div
-          className={styles.toast}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocus={() => setPaused(true)}
-          onBlur={handleBlur}
-        >
-          <p className={styles.message}>{toast.message}</p>
+        <div role="region" aria-label="Aviso">
+          <div
+            ref={toastRef}
+            className={styles.toast}
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            onFocus={() => setPaused(true)}
+            onBlur={handleBlur}
+          >
+            <p className={styles.message}>{toast.message}</p>
+            <span className={skeleton.visuallyHidden}>
+              {toast.onUndo
+                ? 'Pulsa Control más Z para deshacer o F6 para enfocar el aviso.'
+                : 'Pulsa F6 para enfocar el aviso o Escape para cerrarlo.'}
+            </span>
 
-          <div className={styles.actions}>
-            {toast.onUndo && (
+            <div className={styles.actions}>
+              {toast.onUndo && (
+                <button
+                  ref={undoButtonRef}
+                  type="button"
+                  className={styles.undo}
+                  onClick={handleUndo}
+                  aria-keyshortcuts="Control+Z Meta+Z"
+                >
+                  <span>{toast.undoLabel ?? 'Deshacer'}</span>
+                  <kbd className={styles.shortcut} aria-hidden="true">
+                    Ctrl+Z
+                  </kbd>
+                </button>
+              )}
               <button
+                ref={closeButtonRef}
                 type="button"
-                className={styles.undo}
-                onClick={handleUndo}
-                aria-keyshortcuts="Control+Z Meta+Z"
+                className={styles.close}
+                aria-label="Cerrar aviso"
+                aria-keyshortcuts="Escape"
+                onClick={handleDismiss}
               >
-                <span>{toast.undoLabel ?? 'Deshacer'}</span>
-                <kbd className={styles.shortcut} aria-hidden="true">
-                  Ctrl+Z
-                </kbd>
+                <svg
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M18 6l-12 12" />
+                  <path d="M6 6l12 12" />
+                </svg>
               </button>
-            )}
-            <button
-              type="button"
-              className={styles.close}
-              aria-label="Cerrar aviso"
-              onClick={dismiss}
-            >
-              <svg
-                aria-hidden="true"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M18 6l-12 12" />
-                <path d="M6 6l12 12" />
-              </svg>
-            </button>
+            </div>
           </div>
         </div>
       )}

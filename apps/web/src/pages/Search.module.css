@@ -47,6 +47,15 @@
   font-size: 0.75rem;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
+
+  /* Mantiene la región aria-live montada en el DOM sin reservar hueco visual mientras carga */
+  &:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 .resultsFrame {

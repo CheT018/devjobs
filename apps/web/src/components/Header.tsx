@@ -38,16 +38,28 @@ function ThemeToggle() {
   )
 }
 
-function getDetailParentSection(pathname: string, state: unknown): 'search' | 'saved' | null {
-  if (!pathname.startsWith('/job/')) return null
+function getDetailReturnContext(
+  pathname: string,
+  state: unknown,
+): { parent: 'search' | 'saved' | null; searchTo: string; savedTo: string } {
+  if (!pathname.startsWith('/job/')) {
+    return { parent: null, searchTo: '/search', savedTo: '/saved' }
+  }
   if (typeof state === 'object' && state !== null && 'from' in state) {
     const from = (state as { from?: unknown }).from
     if (typeof from === 'string') {
-      if (from.startsWith('/saved')) return 'saved'
-      if (from === '/') return null
+      if (from.startsWith('/saved')) {
+        return { parent: 'saved', searchTo: '/search', savedTo: from }
+      }
+      if (from === '/') {
+        return { parent: null, searchTo: '/search', savedTo: '/saved' }
+      }
+      if (from.startsWith('/search')) {
+        return { parent: 'search', searchTo: from, savedTo: '/saved' }
+      }
     }
   }
-  return 'search'
+  return { parent: 'search', searchTo: '/search', savedTo: '/saved' }
 }
 
 export function Header() {
@@ -55,7 +67,10 @@ export function Header() {
   const favorites = useFavoritesStore((state) => state.favorites)
   const appliedJobIds = useApplicationsStore((state) => state.appliedJobIds)
   const savedCount = new Set([...favorites, ...appliedJobIds]).size
-  const detailParent = getDetailParentSection(location.pathname, location.state)
+  const { parent: detailParent, searchTo, savedTo } = getDetailReturnContext(
+    location.pathname,
+    location.state,
+  )
 
   return (
     <header className={styles.header}>
@@ -79,7 +94,7 @@ export function Header() {
         <div className={styles.controls}>
           <nav className={styles.nav} aria-label="Principal">
             <NavLink
-              to="/search"
+              to={searchTo}
               className={({ isActive }) =>
                 isActive || detailParent === 'search' ? styles.active : undefined
               }
@@ -87,7 +102,7 @@ export function Header() {
               Empleos
             </NavLink>
             <NavLink
-              to="/saved"
+              to={savedTo}
               className={({ isActive }) =>
                 isActive || detailParent === 'saved' ? styles.active : undefined
               }

@@ -158,7 +158,7 @@ Una paleta sobria de tinta y pizarra con un único acento cobalto técnico, acom
 - **Escala clara (Archival Paper):** lienzo `paper-ground`, superficies y tarjetas elevadas en `paper-surface` (blanco puro con elevación real sobre el papel), tintas `paper-ink-primary` / `paper-ink-secondary` / `paper-ink-muted` y bordes interactivos `paper-field-border` (`≥ 3.5:1` sobre lienzo y tarjeta).
 
 ### Named Rules
-**The One Signal Rule.** El azul cobalto representa acción primaria o criterio activo y no debe cubrir más del 10 % de la pantalla. Cuando un filtro está inactivo permanece neutro; al activarse adquiere tinte suave y borde cobalto.
+**The One Signal Rule.** El azul cobalto representa acción primaria o criterio activo y no debe cubrir más del 10 % de la pantalla. En `/search`, el énfasis cobalto se concentra en una única superficie (los chips de filtros activos removibles), mientras que los selectores mantienen tinta y borde neutros reforzados y las etiquetas coincidentes en las tarjetas usan un marcador circular cobalto discreto sin relleno repetido.
 
 **The Positive Elevation Rule.** En ambos temas, una superficie interactiva o contenedor elevado siempre tiene mayor luminosidad que el lienzo de fondo. Nunca se colocan tarjetas más oscuras que el fondo en tema claro.
 
@@ -222,18 +222,18 @@ Geometría sobria y consistente inspirada en papelería técnica:
 ### Buttons
 Botones táctiles con altura mínima accesible (`2.75rem` en controles interactivos), tipografía clara y escala sutil al pulsar (`scale(0.98)` desactivada bajo `prefers-reduced-motion`).
 - **Primary:** fondo cobalto (`signal-cobalt-fill-dark` / `editorial-cobalt-light`), texto blanco, peso `600`, padding `0.75rem 1.25rem`, radio `8px`; reservado a las acciones decisivas («Buscar» en portada y «Aplicar ahora» en detalle).
-- **Applied (Success):** superficie tonal esmeralda con borde (`--success-soft`, `--success-text` y `--success`); comunica explícitamente el estado y la retirada («Aplicado · Retirar») sin depender de `:hover`, virando a superficie neutra al interactuar para diferenciar la retirada del estado confirmado.
+- **Applied (Success):** superficie tonal esmeralda con borde (`--success-soft`, `--success-text` y `--success`); comunica explícitamente el estado y la retirada («Aplicado · Retirar») sin depender de `:hover`, conserva el verde en `:focus-visible` y tras el clic inicial, y en puntero fino vira a superficie neutra al reingresar el cursor para señalar la retirada.
 - **Tonal / Secondary:** fondo sutil de acento o neutro con borde de contraste `≥ 3:1`; «Aplicar» en tarjetas de listado usa `.tonal` para respetar *The One Signal Rule*, y «Copiar enlace» usa borde secundario discreto.
 - **Favorite:** botón con icono de corazón Tabler de `20×20` (`strokeWidth="2"`), borde visible y transición inmediata a relleno carmesí/rosa al activarse.
 
 ### Inputs / Fields
 Campos de búsqueda y selectores de filtro con borde accesible (`≥ 3.5:1`) y foco inequívoco.
 - **Search bar:** contenedor con icono de lupa Tabler (`strokeWidth="2"`), campo sin bordes internos y `:focus-within` visible (`border-color` acento + `outline: 2px solid var(--focus-ring)` con `outline-offset: 2px`).
-- **Filter selects:** `<select>` nativo estilizado con flecha SVG adaptada al tema; cuando un filtro tiene valor seleccionado (`data-active="true"`), adopta tinte suave de acento, borde cobalto y peso `600`.
+- **Filter selects:** `<select>` nativo estilizado con flecha SVG adaptada al tema; cuando un filtro tiene valor seleccionado (`data-active="true"`), adopta tinta primaria, borde neutro reforzado y peso `600`, delegando el tinte cobalto a los chips activos removibles para evitar saturación visual.
 
 ### Chips / Tags
-- **Etiquetas de oferta (`JobTags`):** lista semántica de enlaces clicables hacia `/search` que combinan o alternan criterios cuando ya se está en el buscador. En reposo, nivel y modalidad usan superficie neutra con borde hairline y las tecnologías usan fondo neutro con nombres formateados en `IBM Plex Mono` (máximo 4 + indicador `+N` en tarjetas; stack completo en detalle). El tinte cobalto (`--accent-soft` / `--accent-text`) se reserva exclusivamente para las etiquetas que coinciden con un filtro activo.
-- **Accesos rápidos de portada:** cápsulas agrupadas hacia filtros reales de la API (`React`, `TypeScript`, `Node.js`, `Python`, `Remoto`, `Junior`, `Senior`).
+- **Etiquetas de oferta (`JobTags`):** lista semántica de enlaces clicables hacia `/search` que combinan o alternan criterios cuando ya se está en el buscador. En reposo, nivel y modalidad usan superficie neutra con borde hairline y las tecnologías usan fondo neutro con nombres formateados en `IBM Plex Mono` (máximo 4 + indicador `+N` en tarjetas; stack completo en detalle). Las etiquetas que coinciden con un filtro activo mantienen la superficie neutra y muestran un punto cobalto discreto con tinta primaria y peso `600`.
+- **Accesos rápidos de portada:** cápsulas de stack técnico hacia filtros reales de la API (`React`, `TypeScript`, `Node.js`, `Python`), mientras modalidad y nivel se consultan con cifras reales en el Índice del catálogo.
 
 ### Cards / Containers
 - **JobCard:** fila editorial clicable completa mediante enlace estirado sobre el titular, dentro de un contenedor común separado por filetes sutiles. Columna principal flexible (`flex: 1; min-width: 0`) con medida de descripción de `56ch` y recorte limpio a 3 líneas en móvil (`< 640px`), metadatos de empresa y ubicación, etiquetas interactivas compactas (área táctil extendida de forma invisible en puntero grueso) y pareja compacta de acciones (`Aplicar`, `Favorito`).

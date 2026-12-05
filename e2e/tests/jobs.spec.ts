@@ -62,7 +62,16 @@ test.describe('Inicio', () => {
 
     await page
       .getByRole('navigation', { name: 'Accesos rápidos' })
-      .getByRole('link', { name: 'Remoto' })
+      .getByRole('link', { name: 'React' })
+      .click()
+
+    await expect(page).toHaveURL(/\/search\?technology=react/)
+    await expect(page.getByRole('combobox', { name: 'Tecnología' })).toHaveValue('react')
+
+    await page.goto('/')
+    await page
+      .getByRole('complementary', { name: 'Resumen del catálogo' })
+      .getByRole('link', { name: /Remoto/ })
       .click()
 
     await expect(page).toHaveURL(/\/search\?modality=remote/)
@@ -325,13 +334,23 @@ test.describe('Detalle y candidatura', () => {
     await expect(page.getByRole('button', { name: 'Aplicado' })).toBeVisible()
   })
 
-  test('el breadcrumb del detalle conserva la búsqueda y los filtros previos', async ({ page }) => {
+  test('el breadcrumb y la cabecera del detalle conservan la búsqueda y los filtros previos', async ({
+    page,
+  }) => {
     await page.goto('/search?modality=remote&level=senior')
     await expect(jobCards(page).first()).toBeVisible()
 
     await openFirstJobDetail(page)
     await page
       .getByRole('navigation', { name: 'Ruta de navegación' })
+      .getByRole('link', { name: 'Empleos' })
+      .click()
+
+    await expect(page).toHaveURL(/\/search\?modality=remote&level=senior/)
+
+    await openFirstJobDetail(page)
+    await page
+      .getByRole('navigation', { name: 'Principal' })
       .getByRole('link', { name: 'Empleos' })
       .click()
 
