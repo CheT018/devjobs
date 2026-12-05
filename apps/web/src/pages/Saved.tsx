@@ -1,7 +1,9 @@
+import { useEffect, useRef, type MouseEvent } from 'react'
 import { Link } from 'react-router'
 import { JobListings } from '../components/JobListings'
 import { JobListingsSkeleton } from '../components/JobListingsSkeleton'
 import { Pagination } from '../components/Pagination'
+import skeleton from '../components/Skeleton.module.css'
 import { useSavedJobs, type SavedTab } from '../hooks/useSavedJobs'
 import styles from './Saved.module.css'
 
@@ -22,12 +24,57 @@ export default function SavedPage() {
   const { tab, currentPage, jobs, pageSize, totalPages, loading, isEmpty, failed, retry } =
     useSavedJobs()
   const activeTab = TABS.find(({ value }) => value === tab)!
+  const resultsRef = useRef<HTMLDivElement>(null)
+  const emptyLinkRef = useRef<HTMLAnchorElement>(null)
+  const pendingFocusIndexRef = useRef<number | null>(null)
+  const prevJobCountRef = useRef(jobs.length)
+
+  // Cuando el usuario quita una oferta en Guardados, la tarjeta se desmonta: movemos el foco
+  // a la tarjeta vecina o al enlace del estado vacío para que no quede huérfano en <body>.
+  useEffect(() => {
+    const prevCount = prevJobCountRef.current
+    prevJobCountRef.current = jobs.length
+
+    if (pendingFocusIndexRef.current === null) return
+    if (jobs.length >= prevCount && !isEmpty) return
+
+    const targetIndex = pendingFocusIndexRef.current
+    pendingFocusIndexRef.current = null
+
+    if (isEmpty) {
+      emptyLinkRef.current?.focus()
+      return
+    }
+
+    const articles = resultsRef.current?.querySelectorAll('article')
+    if (!articles || articles.length === 0) return
+
+    const clamped = Math.min(targetIndex, articles.length - 1)
+    const focusTarget = articles[clamped]?.querySelector<HTMLElement>('a, button')
+    focusTarget?.focus()
+  }, [jobs.length, isEmpty])
+
+  const handleInteractionCapture = (event: MouseEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null
+    const button = target?.closest('button')
+    if (!button) return
+
+    const article = button.closest('article')
+    if (!article || !resultsRef.current) return
+
+    const articles = Array.from(resultsRef.current.querySelectorAll('article'))
+    const index = articles.indexOf(article)
+    if (index >= 0) pendingFocusIndexRef.current = index
+  }
 
   return (
-    <main className={styles.page}>
+    <main id="main-content" tabIndex={-1} className={styles.page}>
       <title>{`${activeTab.label} - DevJobs`}</title>
 
       <h1 className={styles.heading}>Guardados</h1>
+      <p className={styles.note}>
+        Tus favoritos y candidaturas se guardan solo en este navegador, sin crear cuenta.
+      </p>
 
       <nav className={styles.tabs} aria-label="Guardados">
         {TABS.map(({ value, label }) => (
@@ -41,6 +88,8 @@ export default function SavedPage() {
         ))}
       </nav>
 
+      <h2 className={skeleton.visuallyHidden}>{activeTab.label}</h2>
+
       {failed ? (
         <div className={styles.message} role="alert">
           <p>No se han podido cargar las ofertas. Inténtalo de nuevo.</p>
@@ -49,7 +98,7 @@ export default function SavedPage() {
       ) : isEmpty ? (
         <div className={styles.message}>
           <p>{activeTab.empty}</p>
-          <Link to="/search" className={styles.link}>
+          <Link ref={emptyLinkRef} to="/search" className={styles.link}>
             Buscar empleos
           </Link>
         </div>
@@ -57,7 +106,12 @@ export default function SavedPage() {
         <JobListingsSkeleton count={pageSize} label="Cargando ofertas guardadas..." />
       ) : (
         <>
-          <div className={loading ? styles.resultsLoading : styles.results} aria-busy={loading}>
+          <div
+            ref={resultsRef}
+            onClickCapture={handleInteractionCapture}
+            className={loading ? styles.resultsLoading : styles.results}
+            aria-busy={loading}
+          >
             <JobListings jobs={jobs} />
           </div>
           <Pagination currentPage={currentPage} totalPages={totalPages} />

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useApplication } from '../hooks/useApplication'
+import { useToastStore } from '../store/toastStore'
 import styles from './ApplyButton.module.css'
 
 interface ApplyButtonProps {
@@ -10,16 +11,27 @@ interface ApplyButtonProps {
 
 export function ApplyButton({ jobId, label = 'Aplicar', className = '' }: ApplyButtonProps) {
   const { hasApplied, apply, withdraw } = useApplication(jobId)
+  const showToast = useToastStore((state) => state.show)
   // Recién aplicado, el ratón sigue encima: sin esto el botón pasaría a «Retirar» en el mismo clic
   const [justApplied, setJustApplied] = useState(false)
 
   const handleClick = () => {
     if (hasApplied) {
       withdraw()
+      showToast({
+        message: 'Candidatura retirada.',
+        undoLabel: 'Deshacer',
+        onUndo: apply,
+      })
       return
     }
     apply()
     setJustApplied(true)
+    showToast({
+      message: 'Candidatura guardada en este navegador.',
+      undoLabel: 'Deshacer',
+      onUndo: withdraw,
+    })
   }
 
   // Los tres textos están siempre en el botón y solo se ve uno, para que no cambie de tamaño.
