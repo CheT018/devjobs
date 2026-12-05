@@ -32,7 +32,18 @@ export function FavoriteButton({
           }
         },
       })
+      return
     }
+
+    showToast({
+      message: 'Oferta guardada en favoritos.',
+      undoLabel: 'Deshacer',
+      onUndo: () => {
+        if (useFavoritesStore.getState().favorites.includes(jobId)) {
+          useFavoritesStore.getState().toggleFavorite(jobId)
+        }
+      },
+    })
   }
 
   const className = showLabel
