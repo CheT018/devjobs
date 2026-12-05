@@ -28,3 +28,16 @@
     transform: rotate(360deg);
   }
 }
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    border-color: var(--accent);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+}

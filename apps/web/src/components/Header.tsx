@@ -49,21 +49,23 @@ export function Header() {
         DevJobs
       </Link>
 
-      <nav className={styles.nav} aria-label="Principal">
-        <NavLink
-          to="/search"
-          className={({ isActive }) => (isActive ? styles.active : undefined)}
-        >
-          Empleos
-        </NavLink>
-        <NavLink
-          to="/saved"
-          className={({ isActive }) => (isActive ? styles.active : undefined)}
-        >
-          Guardados
-        </NavLink>
+      <div className={styles.controls}>
+        <nav className={styles.nav} aria-label="Principal">
+          <NavLink
+            to="/search"
+            className={({ isActive }) => (isActive ? styles.active : undefined)}
+          >
+            Empleos
+          </NavLink>
+          <NavLink
+            to="/saved"
+            className={({ isActive }) => (isActive ? styles.active : undefined)}
+          >
+            Guardados
+          </NavLink>
+        </nav>
         <ThemeToggle />
-      </nav>
+      </div>
     </header>
   )
 }

@@ -122,6 +122,29 @@ html {
   scroll-padding-top: 4rem;
 }
 
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+  z-index: 40;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--accent-strong);
+  color: var(--on-accent);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:focus-visible {
+    left: 0.75rem;
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+main:focus {
+  outline: none;
+}
+
 body {
   position: relative;
   font-family: system-ui;
@@ -197,11 +220,21 @@ button {
   }
 
   &:active {
-    transform: scale(0.9);
+    transform: scale(0.98);
   }
 
   &:disabled {
     opacity: 0.5;
     pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+
+    &:active {
+      transform: none;
+    }
   }
 }
