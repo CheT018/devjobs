@@ -1,7 +1,7 @@
 import type { Job } from '@devjobs/shared'
 import DOMPurify from 'dompurify'
 import { useMemo } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import snarkdown from 'snarkdown'
 import { ApplyButton } from '../components/ApplyButton'
 import { FavoriteButton } from '../components/FavoriteButton'
@@ -23,7 +23,23 @@ function JobSection({ title, content }: { title: string; content?: string }) {
   )
 }
 
+function getBackNavigation(state: unknown): { to: string; label: string } {
+  if (typeof state === 'object' && state !== null && 'from' in state) {
+    const from = (state as { from?: unknown }).from
+    if (typeof from === 'string' && from.startsWith('/')) {
+      return {
+        to: from,
+        label: from.startsWith('/saved') ? 'Guardados' : 'Empleos',
+      }
+    }
+  }
+  return { to: '/search', label: 'Empleos' }
+}
+
 function JobDetail({ job }: { job: Job }) {
+  const location = useLocation()
+  const backNav = getBackNavigation(location.state)
+
   return (
     <>
       <title>{`${job.title} en ${job.company} - DevJobs`}</title>
@@ -31,11 +47,15 @@ function JobDetail({ job }: { job: Job }) {
 
       <div className={styles.container}>
         <nav className={styles.breadcrumb} aria-label="Ruta de navegación">
-          <Link to="/search" className={styles.breadcrumbButton}>
-            Empleos
+          <Link to={backNav.to} className={styles.breadcrumbButton}>
+            {backNav.label}
           </Link>
-          <span className={styles.breadcrumbSeparator}>/</span>
-          <span className={styles.breadcrumbCurrent}>{job.title}</span>
+          <span className={styles.breadcrumbSeparator} aria-hidden="true">
+            /
+          </span>
+          <span className={styles.breadcrumbCurrent} aria-current="page">
+            {job.title}
+          </span>
         </nav>
       </div>
 
@@ -115,7 +135,7 @@ export default function DetailPage() {
 
   if (loading) {
     return (
-      <main className={styles.page}>
+      <main id="main-content" tabIndex={-1} className={styles.page}>
         <title>Cargando... - DevJobs</title>
         <JobDetailSkeleton />
       </main>
@@ -124,7 +144,7 @@ export default function DetailPage() {
 
   if (notFound) {
     return (
-      <main className={styles.page}>
+      <main id="main-content" tabIndex={-1} className={styles.page}>
         <title>Oferta no encontrada - DevJobs</title>
         <div className={styles.error}>
           <h1 className={styles.errorTitle}>Oferta no encontrada</h1>
@@ -138,7 +158,7 @@ export default function DetailPage() {
 
   if (failed || !job) {
     return (
-      <main className={styles.page}>
+      <main id="main-content" tabIndex={-1} className={styles.page}>
         <title>Error - DevJobs</title>
         <div className={styles.error} role="alert">
           <h1 className={styles.errorTitle}>No se ha podido cargar la oferta</h1>
@@ -149,7 +169,7 @@ export default function DetailPage() {
   }
 
   return (
-    <main className={styles.page}>
+    <main id="main-content" tabIndex={-1} className={styles.page}>
       <JobDetail job={job} />
     </main>
   )

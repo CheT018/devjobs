@@ -39,6 +39,11 @@ export function useJobSearch() {
   const { data, error, loading, retry } = useAsync(query.toString(), searchJobs)
 
   const total = data?.total ?? 0
+  const totalPages = Math.ceil(total / RESULTS_PER_PAGE)
+  const hasActiveSearch = Boolean(
+    text || filters.technology || filters.location || filters.modality || filters.level,
+  )
+  const isPageOutOfRange = !loading && total > 0 && currentPage > totalPages
 
   // Cambiar la búsqueda vuelve siempre a la primera página
   const updateParams = (changes: Record<string, string>, options?: { replace: boolean }) => {
@@ -61,11 +66,14 @@ export function useJobSearch() {
     currentPage,
     jobs: data?.data ?? [],
     total,
-    totalPages: Math.ceil(total / RESULTS_PER_PAGE),
+    totalPages,
+    hasActiveSearch,
+    isPageOutOfRange,
     loading,
     failed: error !== null,
     retry,
     setText: (newText: string) => updateParams({ text: newText }, { replace: true }),
     setFilters: (newFilters: SearchFilters) => updateParams({ ...newFilters }),
+    clearAll: () => setSearchParams({}),
   }
 }

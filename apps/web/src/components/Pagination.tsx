@@ -45,27 +45,44 @@ export function Pagination({ currentPage, totalPages }: PaginationProps) {
 
   return (
     <nav className={styles.pagination} aria-label="Paginación">
-      <Link
-        to={buildPageUrl(currentPage - 1)}
-        className={isFirstPage ? styles.isDisabled : undefined}
-        aria-label="Anterior"
-        aria-disabled={isFirstPage}
-        tabIndex={isFirstPage ? -1 : undefined}
-      >
-        <svg
-          aria-hidden="true"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+      {isFirstPage ? (
+        <span
+          role="link"
+          aria-disabled="true"
+          aria-label="Anterior"
+          className={styles.isDisabled}
         >
-          <path d="M15 6l-6 6l6 6" />
-        </svg>
-      </Link>
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M15 6l-6 6l6 6" />
+          </svg>
+        </span>
+      ) : (
+        <Link to={buildPageUrl(currentPage - 1)} aria-label="Anterior" aria-disabled="false">
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M15 6l-6 6l6 6" />
+          </svg>
+        </Link>
+      )}
 
       {items.map((page, index) =>
         page === null ? (
@@ -84,27 +101,44 @@ export function Pagination({ currentPage, totalPages }: PaginationProps) {
         ),
       )}
 
-      <Link
-        to={buildPageUrl(currentPage + 1)}
-        className={isLastPage ? styles.isDisabled : undefined}
-        aria-label="Siguiente"
-        aria-disabled={isLastPage}
-        tabIndex={isLastPage ? -1 : undefined}
-      >
-        <svg
-          aria-hidden="true"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+      {isLastPage ? (
+        <span
+          role="link"
+          aria-disabled="true"
+          aria-label="Siguiente"
+          className={styles.isDisabled}
         >
-          <path d="M9 6l6 6l-6 6" />
-        </svg>
-      </Link>
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M9 6l6 6l-6 6" />
+          </svg>
+        </span>
+      ) : (
+        <Link to={buildPageUrl(currentPage + 1)} aria-label="Siguiente" aria-disabled="false">
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M9 6l6 6l-6 6" />
+          </svg>
+        </Link>
+      )}
     </nav>
   )
 }

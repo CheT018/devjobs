@@ -85,5 +85,6 @@ describe('JobCard', () => {
     await user.tab()
     expect(screen.getByRole('link', { name: JOB.title })).toHaveFocus()
     expect(preloadDetailPage).toHaveBeenCalledTimes(2)
+    expect(screen.getByRole('link', { name: 'Ver detalles' })).toHaveAttribute('tabindex', '-1')
   })
 })

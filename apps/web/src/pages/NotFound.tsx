@@ -3,7 +3,7 @@ import styles from './NotFound.module.css'
 
 export default function NotFoundPage() {
   return (
-    <main className={styles.page}>
+    <main id="main-content" tabIndex={-1} className={styles.page}>
       <title>Página no encontrada - DevJobs</title>
 
       <h1>404 - Página no encontrada</h1>

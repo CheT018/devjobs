@@ -56,11 +56,15 @@ describe('Pagination', () => {
 
   test('desactiva «Anterior» en la primera página y «Siguiente» en la última', () => {
     const { unmount } = renderAt('/search', 1, 3)
-    expect(screen.getByRole('link', { name: 'Anterior' })).toHaveAttribute('aria-disabled', 'true')
+    const prev = screen.getByRole('link', { name: 'Anterior' })
+    expect(prev).toHaveAttribute('aria-disabled', 'true')
+    expect(prev).not.toHaveAttribute('href')
     expect(screen.getByRole('link', { name: 'Siguiente' })).toHaveAttribute('aria-disabled', 'false')
     unmount()
 
     renderAt('/search?page=3', 3, 3)
-    expect(screen.getByRole('link', { name: 'Siguiente' })).toHaveAttribute('aria-disabled', 'true')
+    const next = screen.getByRole('link', { name: 'Siguiente' })
+    expect(next).toHaveAttribute('aria-disabled', 'true')
+    expect(next).not.toHaveAttribute('href')
   })
 })

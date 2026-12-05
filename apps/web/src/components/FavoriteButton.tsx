@@ -1,4 +1,5 @@
 import { useFavoritesStore } from '../store/favoritesStore'
+import { useToastStore } from '../store/toastStore'
 import styles from './FavoriteButton.module.css'
 
 interface FavoriteButtonProps {
@@ -9,12 +10,29 @@ interface FavoriteButtonProps {
 export function FavoriteButton({ jobId, showLabel = false }: FavoriteButtonProps) {
   const isFavorite = useFavoritesStore((state) => state.favorites.includes(jobId))
   const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite)
+  const showToast = useToastStore((state) => state.show)
 
   const label = isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos'
 
+  const handleClick = () => {
+    const wasFavorite = isFavorite
+    toggleFavorite(jobId)
+    if (wasFavorite) {
+      showToast({
+        message: 'Oferta quitada de favoritos.',
+        undoLabel: 'Deshacer',
+        onUndo: () => {
+          if (!useFavoritesStore.getState().favorites.includes(jobId)) {
+            useFavoritesStore.getState().toggleFavorite(jobId)
+          }
+        },
+      })
+    }
+  }
+
   return (
     <button
-      onClick={() => toggleFavorite(jobId)}
+      onClick={handleClick}
       className={showLabel ? `${styles.favorite} ${styles.withLabel}` : styles.favorite}
       aria-label={showLabel ? undefined : label}
       aria-pressed={isFavorite}

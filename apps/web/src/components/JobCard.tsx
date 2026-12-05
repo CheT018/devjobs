@@ -1,5 +1,5 @@
 import type { JobSummary } from '@devjobs/shared'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { preloadDetailPage } from '../pages/preload'
 import { ApplyButton } from './ApplyButton'
 import { FavoriteButton } from './FavoriteButton'
@@ -7,7 +7,9 @@ import styles from './JobCard.module.css'
 import { JobTags } from './JobTags'
 
 export function JobCard({ job }: { job: JobSummary }) {
+  const location = useLocation()
   const detailPath = `/job/${job.id}`
+  const linkState = { from: `${location.pathname}${location.search}` }
   const preload = { onPointerEnter: preloadDetailPage, onFocus: preloadDetailPage }
 
   return (
@@ -18,7 +20,7 @@ export function JobCard({ job }: { job: JobSummary }) {
     >
       <div>
         <h3 className={styles.heading}>
-          <Link className={styles.title} to={detailPath} {...preload}>
+          <Link className={styles.title} to={detailPath} state={linkState} {...preload}>
             {job.title}
           </Link>
         </h3>
@@ -30,7 +32,13 @@ export function JobCard({ job }: { job: JobSummary }) {
       </div>
 
       <div className={styles.actions}>
-        <Link to={detailPath} className={styles.details} {...preload}>
+        <Link
+          to={detailPath}
+          state={linkState}
+          tabIndex={-1}
+          className={styles.details}
+          {...preload}
+        >
           Ver detalles
         </Link>
         <ApplyButton jobId={job.id} />

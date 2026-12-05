@@ -15,7 +15,7 @@ export default function HomePage() {
   }
 
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <title>DevJobs - Empleos para desarrolladores</title>
 
       <section className={styles.hero}>
@@ -47,7 +47,6 @@ export default function HomePage() {
             <input
               className={searchInput.input}
               name="search"
-              required
               type="search"
               aria-label="Buscar empleos"
               placeholder="Buscar empleos por título, habilidad o empresa"
@@ -69,7 +68,7 @@ export default function HomePage() {
           </p>
         </header>
 
-        <footer className={styles.featureGrid}>
+        <div className={styles.featureGrid}>
           <article className={styles.feature}>
             <svg fill="currentColor" height="32" viewBox="0 0 256 256" width="32" aria-hidden="true">
               <path d="M216,56H176V48a24,24,0,0,0-24-24H104A24,24,0,0,0,80,48v8H40A16,16,0,0,0,24,72V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V72A16,16,0,0,0,216,56ZM96,48a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96ZM216,72v41.61A184,184,0,0,1,128,136a184.07,184.07,0,0,1-88-22.38V72Zm0,128H40V131.64A200.19,200.19,0,0,0,128,152a200.25,200.25,0,0,0,88-20.37V200ZM104,112a8,8,0,0,1,8-8h32a8,8,0,0,1,0,16H112A8,8,0,0,1,104,112Z" />
@@ -103,7 +102,7 @@ export default function HomePage() {
             <h3>Conoce el puesto</h3>
             <p>Cada oferta detalla responsabilidades, requisitos y la empresa.</p>
           </article>
-        </footer>
+        </div>
       </section>
     </main>
   )

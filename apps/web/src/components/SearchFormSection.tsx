@@ -16,6 +16,7 @@ interface SearchFormSectionProps {
   filters: SearchFilters
   onTextChange: (text: string) => void
   onFiltersChange: (filters: SearchFilters) => void
+  onReset?: () => void
 }
 
 function useDebouncedText(committedText: string, onCommit: (text: string) => void) {
@@ -48,6 +49,11 @@ function useDebouncedText(committedText: string, onCommit: (text: string) => voi
       setInputText(text)
       commit(text)
     },
+    clearPending: () => {
+      clearTimeout(timeoutId.current)
+      setInputText('')
+      setLastCommitted('')
+    },
   }
 }
 
@@ -56,9 +62,20 @@ export function SearchFormSection({
   filters,
   onTextChange,
   onFiltersChange,
+  onReset,
 }: SearchFormSectionProps) {
-  const { inputText, change, commitNow } = useDebouncedText(text, onTextChange)
+  const { inputText, change, commitNow, clearPending } = useDebouncedText(text, onTextChange)
   const inputRef = useRef<HTMLInputElement>(null)
+
+  const hasActiveFilters = Boolean(
+    inputText || filters.technology || filters.location || filters.modality || filters.level,
+  )
+  const hasCustomTechnology = Boolean(
+    filters.technology && !TECHNOLOGY_OPTIONS.some((option) => option.value === filters.technology),
+  )
+  const hasCustomLocation = Boolean(
+    filters.location && !LOCATION_OPTIONS.includes(filters.location),
+  )
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
@@ -67,14 +84,31 @@ export function SearchFormSection({
 
   const handleFilterChange =
     (name: keyof SearchFilters) => (event: ChangeEvent<HTMLSelectElement>) => {
-      onFiltersChange({ ...filters, [name]: event.target.value })
+      const value = event.target.value
+      const next: SearchFilters = { ...filters, [name]: value }
+
+      // Evita combinaciones contradictorias (ej. Ubicación: Remoto + Modalidad: Presencial)
+      if (name === 'location' && value === 'Remoto' && next.modality && next.modality !== 'remote') {
+        next.modality = ''
+      }
+      if (name === 'modality' && value && value !== 'remote' && next.location === 'Remoto') {
+        next.location = ''
+      }
+
+      onFiltersChange(next)
     }
+
+  const handleReset = () => {
+    clearPending()
+    onReset?.()
+    inputRef.current?.focus()
+  }
 
   return (
     <section className={styles.section}>
       <h1 className={styles.title}>Encuentra tu próximo trabajo</h1>
       <p className={styles.lead}>
-        Explora ofertas del sector tecnológico y filtra por lo que buscas.
+        Escribe cualquier tecnología, puesto o empresa en el buscador o combina los filtros.
       </p>
 
       <form className={styles.form} role="search" onSubmit={handleSubmit}>
@@ -142,6 +176,7 @@ export function SearchFormSection({
             onChange={handleFilterChange('technology')}
           >
             <option value="">Tecnología</option>
+            {hasCustomTechnology && <option value={filters.technology}>{filters.technology}</option>}
             {TECHNOLOGY_OPTIONS.map(({ value, label }) => (
               <option key={value} value={value}>
                 {label}
@@ -157,6 +192,7 @@ export function SearchFormSection({
             onChange={handleFilterChange('location')}
           >
             <option value="">Ubicación</option>
+            {hasCustomLocation && <option value={filters.location}>{filters.location}</option>}
             {LOCATION_OPTIONS.map((location) => (
               <option key={location} value={location}>
                 {location}
@@ -193,6 +229,12 @@ export function SearchFormSection({
               </option>
             ))}
           </select>
+
+          {hasActiveFilters && onReset && (
+            <button type="button" className={styles.resetButton} onClick={handleReset}>
+              Limpiar filtros
+            </button>
+          )}
         </div>
       </form>
     </section>
