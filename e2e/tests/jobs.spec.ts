@@ -104,12 +104,25 @@ test.describe('Búsqueda y filtros', () => {
     await expect(page).not.toHaveURL(/text=/)
   })
 
-  test('avisa cuando no hay resultados', async ({ page }) => {
+  test('avisa cuando no hay resultados y permite limpiar filtros', async ({ page }) => {
     await page.goto('/search?text=texto-que-no-existe')
 
     await expect(page.getByText('No se han encontrado empleos')).toBeVisible()
+    await expect(page.getByText('0 ofertas encontradas')).toBeVisible()
     await expect(jobCards(page)).toHaveCount(0)
     await expect(page.getByRole('navigation', { name: 'Paginación' })).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Limpiar filtros' }).first().click()
+    await expect(page).toHaveURL(/\/search$/)
+    await expect(jobCards(page).first()).toBeVisible()
+  })
+
+  test('recupera cuando la página de la URL está fuera de rango', async ({ page }) => {
+    await page.goto('/search?page=999')
+
+    await expect(page.getByText(/La página 999 está fuera de rango/)).toBeVisible()
+    await page.getByRole('link', { name: /Ir a la página \d+/ }).click()
+    await expect(jobCards(page).first()).toBeVisible()
   })
 
   test('muestra un error con opción de reintentar si la API falla', async ({ page }) => {
@@ -207,7 +220,7 @@ test.describe('Detalle y candidatura', () => {
     await expect(detailTags.getByRole('listitem')).toHaveText(expectedTags)
   })
 
-  test('permite aplicar y retirar la candidatura desde el detalle', async ({ page }) => {
+  test('permite aplicar, retirar y deshacer la candidatura desde el detalle', async ({ page }) => {
     await searchFromHome(page, 'JavaScript')
     await expect(page).toHaveURL(/\/search\?text=JavaScript/)
 
@@ -217,6 +230,23 @@ test.describe('Detalle y candidatura', () => {
     await page.getByRole('button', { name: 'Aplicar ahora' }).click()
     await page.getByRole('button', { name: 'Aplicado' }).click()
     await expect(page.getByRole('button', { name: 'Aplicar ahora' })).toBeVisible()
+    await expect(page.getByText('Candidatura retirada.')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Deshacer' }).click()
+    await expect(page.getByRole('button', { name: 'Aplicado' })).toBeVisible()
+  })
+
+  test('el breadcrumb del detalle conserva la búsqueda y los filtros previos', async ({ page }) => {
+    await page.goto('/search?modality=remote&level=senior')
+    await expect(jobCards(page).first()).toBeVisible()
+
+    await openFirstJobDetail(page)
+    await page
+      .getByRole('navigation', { name: 'Ruta de navegación' })
+      .getByRole('link', { name: 'Empleos' })
+      .click()
+
+    await expect(page).toHaveURL(/\/search\?modality=remote&level=senior/)
   })
 
   test('la candidatura se refleja en el listado y en el detalle', async ({ page }) => {
