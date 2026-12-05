@@ -1,6 +1,8 @@
-import type { FormEvent } from 'react'
+import { useRef, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import skeleton from '../components/Skeleton.module.css'
+import { StatusState } from '../components/StatusState'
+import statusStyles from '../components/StatusState.module.css'
 import {
   formatTechnologyLabel,
   getLabel,
@@ -8,32 +10,48 @@ import {
   MODALITY_OPTIONS,
 } from '../constants/filters'
 import { useAsync } from '../hooks/useAsync'
-import { preloadDetailPage } from './preload'
-import { searchJobs } from '../services/jobs'
+import { useSearchShortcut } from '../hooks/useSearchShortcut'
+import { getCatalogSnapshot } from '../services/jobs'
 import buttonStyles from '../styles/button.module.css'
 import searchInput from '../styles/searchInput.module.css'
 import styles from './Home.module.css'
+import { preloadDetailPage } from './preload'
 
-const PREVIEW_QUERY = 'limit=4&offset=0'
-
-const QUICK_ACCESS = [
-  { label: 'Remoto', to: '/search?modality=remote' },
-  { label: 'React', to: '/search?technology=react' },
-  { label: 'TypeScript', to: '/search?technology=typescript' },
-  { label: 'Node.js', to: '/search?technology=node' },
-  { label: 'Python', to: '/search?technology=python' },
-  { label: 'Junior', to: '/search?level=junior' },
-  { label: 'Senior', to: '/search?level=senior' },
+const QUICK_GROUPS = [
+  {
+    label: 'Stack',
+    items: [
+      { label: 'React', to: '/search?technology=react' },
+      { label: 'TypeScript', to: '/search?technology=typescript' },
+      { label: 'Node.js', to: '/search?technology=node' },
+      { label: 'Python', to: '/search?technology=python' },
+    ],
+  },
+  {
+    label: 'Filtros',
+    items: [
+      { label: 'Remoto', to: '/search?modality=remote' },
+      { label: 'Junior', to: '/search?level=junior' },
+      { label: 'Senior', to: '/search?level=senior' },
+    ],
+  },
 ]
+
+function loadCatalogSnapshot(_key: string, signal: AbortSignal) {
+  return getCatalogSnapshot(signal)
+}
 
 export default function HomePage() {
   const navigate = useNavigate()
+  const inputRef = useRef<HTMLInputElement>(null)
+  useSearchShortcut(inputRef)
+
   const {
-    data: preview,
+    data: snapshot,
     loading: previewLoading,
     error: previewError,
     retry: retryPreview,
-  } = useAsync(PREVIEW_QUERY, searchJobs)
+  } = useAsync('catalog-snapshot', loadCatalogSnapshot)
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -43,66 +61,127 @@ export default function HomePage() {
     navigate(searchTerm ? `/search?text=${encodeURIComponent(searchTerm)}` : '/search')
   }
 
-  const jobs = preview?.data ?? []
-  const totalJobs = preview?.total ?? 0
+  const jobs = snapshot?.jobs ?? []
+  const totalJobs = snapshot?.total ?? 0
 
   return (
     <main id="main-content" tabIndex={-1} className={styles.page}>
       <title>DevJobs - Empleos para desarrolladores</title>
 
       <section className={styles.hero}>
-        <div className={styles.heroInner}>
-          <h1 className={styles.title}>Encuentra tu próximo puesto técnico</h1>
+        <div className={styles.heroGrid}>
+          <div className={styles.heroMain}>
+            <h1 className={styles.title}>Encuentra tu próximo puesto técnico</h1>
 
-          <p className={styles.lead}>
-            Busca ofertas de desarrollo por tecnología, ubicación, modalidad y nivel de experiencia.
-            Guarda favoritos y sigue candidaturas sin crear cuenta.
-          </p>
+            <p className={styles.lead}>
+              Busca ofertas de desarrollo por tecnología, ubicación, modalidad y nivel de
+              experiencia. Guarda favoritos y sigue candidaturas sin crear cuenta.
+            </p>
 
-          <form className={styles.form} role="search" onSubmit={handleSearch}>
-            <div className={styles.searchBar}>
-              <svg
-                aria-hidden="true"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className={styles.searchIcon}
-              >
-                <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
-                <path d="M21 21l-6 -6" />
-              </svg>
+            <form className={styles.form} role="search" onSubmit={handleSearch}>
+              <div className={styles.searchBar}>
+                <svg
+                  aria-hidden="true"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className={styles.searchIcon}
+                >
+                  <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
+                  <path d="M21 21l-6 -6" />
+                </svg>
 
-              <input
-                className={searchInput.input}
-                name="search"
-                type="search"
-                aria-label="Buscar empleos"
-                placeholder="Buscar empleos por título, tecnología o empresa"
-              />
+                <input
+                  ref={inputRef}
+                  className={searchInput.input}
+                  name="search"
+                  type="search"
+                  aria-label="Buscar empleos"
+                  aria-keyshortcuts="/"
+                  placeholder="Título, tecnología o empresa"
+                />
 
-              <button type="submit" className={styles.searchButton}>
-                Buscar
-              </button>
-            </div>
-          </form>
+                <kbd className={styles.shortcutHint} aria-hidden="true">
+                  /
+                </kbd>
 
-          <nav className={styles.quickNav} aria-label="Accesos rápidos">
-            <span className={styles.quickLabel}>Accesos rápidos</span>
-            <ul className={styles.quickList}>
-              {QUICK_ACCESS.map(({ label, to }) => (
-                <li key={to}>
-                  <Link to={to} className={styles.quickChip}>
-                    {label}
-                  </Link>
-                </li>
+                <button type="submit" className={styles.searchButton}>
+                  Buscar
+                </button>
+              </div>
+            </form>
+
+            <nav className={styles.quickNav} aria-label="Accesos rápidos">
+              {QUICK_GROUPS.map((group) => (
+                <div key={group.label} className={styles.quickGroup}>
+                  <span className={styles.quickLabel}>{group.label}</span>
+                  <ul className={styles.quickList}>
+                    {group.items.map(({ label, to }) => (
+                      <li key={to}>
+                        <Link to={to} className={styles.quickChip}>
+                          {label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
-          </nav>
+            </nav>
+          </div>
+
+          <aside className={styles.catalogIndex} aria-label="Resumen del catálogo">
+            <header className={styles.indexHeader}>
+              <h2 className={styles.indexTitle}>Índice del catálogo</h2>
+              {totalJobs > 0 && <span className={styles.indexTotal}>{totalJobs} ofertas</span>}
+            </header>
+
+            {previewLoading ? (
+              <div className={styles.indexSkeleton} aria-hidden="true">
+                {Array.from({ length: 6 }, (_, index) => (
+                  <span key={index} className={styles.indexSkeletonRow} />
+                ))}
+              </div>
+            ) : snapshot ? (
+              <div className={styles.indexSections}>
+                <div className={styles.indexSection}>
+                  <h3 className={styles.indexGroupTitle}>Por modalidad</h3>
+                  <ul className={styles.indexList}>
+                    {MODALITY_OPTIONS.map(({ value, label }) => (
+                      <li key={value}>
+                        <Link to={`/search?modality=${value}`} className={styles.indexRow}>
+                          <span>{label}</span>
+                          <span className={styles.indexCount}>{snapshot.byModality[value]}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className={styles.indexSection}>
+                  <h3 className={styles.indexGroupTitle}>Por nivel</h3>
+                  <ul className={styles.indexList}>
+                    {LEVEL_OPTIONS.map(({ value, label }) => (
+                      <li key={value}>
+                        <Link to={`/search?level=${value}`} className={styles.indexRow}>
+                          <span>{label}</span>
+                          <span className={styles.indexCount}>{snapshot.byLevel[value]}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ) : (
+              <p className={styles.indexFallback}>
+                Explora el catálogo filtrado por modalidad, nivel o tecnología desde el buscador.
+              </p>
+            )}
+          </aside>
         </div>
       </section>
 
@@ -159,7 +238,7 @@ export default function HomePage() {
               <li key={job.id} className={styles.ledgerItem}>
                 <Link
                   to={`/job/${job.id}`}
-                  state={{ from: '/search' }}
+                  state={{ from: '/' }}
                   className={styles.previewRow}
                   onPointerEnter={preloadDetailPage}
                   onFocus={preloadDetailPage}
@@ -172,17 +251,19 @@ export default function HomePage() {
                   </div>
 
                   <div className={styles.previewRight}>
-                    <span className={styles.previewBadge}>
-                      {getLabel(LEVEL_OPTIONS, job.data.level)}
-                    </span>
-                    <span className={styles.previewBadge}>
-                      {getLabel(MODALITY_OPTIONS, job.data.modality)}
-                    </span>
-                    {job.data.technology.slice(0, 2).map((tech) => (
-                      <span key={tech} className={styles.previewTech}>
-                        {formatTechnologyLabel(tech)}
+                    <div className={styles.previewTags}>
+                      <span className={styles.previewBadge}>
+                        {getLabel(LEVEL_OPTIONS, job.data.level)}
                       </span>
-                    ))}
+                      <span className={styles.previewBadge}>
+                        {getLabel(MODALITY_OPTIONS, job.data.modality)}
+                      </span>
+                      {job.data.technology.slice(0, 2).map((tech) => (
+                        <span key={tech} className={styles.previewTech}>
+                          {formatTechnologyLabel(tech)}
+                        </span>
+                      ))}
+                    </div>
                     <svg
                       aria-hidden="true"
                       width="18"
@@ -203,23 +284,32 @@ export default function HomePage() {
             ))}
           </ul>
         ) : previewError ? (
-          <div className={styles.catalogFallback} role="alert">
-            <p>No se ha podido cargar la muestra del catálogo.</p>
-            <div className={styles.catalogFallbackActions}>
-              <button type="button" className={buttonStyles.secondary} onClick={retryPreview}>
-                Reintentar
-              </button>
-              <Link to="/search" className={styles.catalogFallbackLink}>
-                Ir al buscador
-              </Link>
-            </div>
+          <div className={styles.ledger}>
+            <StatusState
+              role="alert"
+              description="No se ha podido cargar la muestra del catálogo."
+              actions={
+                <>
+                  <button type="button" className={buttonStyles.secondary} onClick={retryPreview}>
+                    Reintentar
+                  </button>
+                  <Link to="/search" className={statusStyles.tonalLink}>
+                    Ir al buscador
+                  </Link>
+                </>
+              }
+            />
           </div>
         ) : (
-          <div className={styles.catalogFallback}>
-            <p>Consulta el catálogo completo con filtros combinables.</p>
-            <Link to="/search" className={styles.catalogFallbackLink}>
-              Ir al buscador
-            </Link>
+          <div className={styles.ledger}>
+            <StatusState
+              description="Consulta el catálogo completo con filtros combinables."
+              actions={
+                <Link to="/search" className={statusStyles.tonalLink}>
+                  Ir al buscador
+                </Link>
+              }
+            />
           </div>
         )}
       </section>
@@ -229,87 +319,31 @@ export default function HomePage() {
           Qué puedes hacer en DevJobs
         </h2>
 
-        <div className={styles.capabilityGrid}>
-          <div className={styles.capability}>
-            <svg
-              aria-hidden="true"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M14 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
-              <path d="M4 6l8 0" />
-              <path d="M16 6l4 0" />
-              <path d="M8 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
-              <path d="M4 12l2 0" />
-              <path d="M10 12l10 0" />
-              <path d="M17 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
-              <path d="M4 18l11 0" />
-              <path d="M19 18l1 0" />
-            </svg>
-            <div>
-              <h3>Búsqueda y filtros en la URL</h3>
-              <p>
-                Filtra por tecnología, ubicación, modalidad y nivel; cada resultado conserva su
-                propio enlace compartible.
-              </p>
-            </div>
+        <dl className={styles.editorialBand}>
+          <div className={styles.editorialItem}>
+            <dt>Comparte cualquier búsqueda</dt>
+            <dd>
+              Cada filtro y página actualiza el enlace para volver a tu selección o compartirla en
+              un clic.
+            </dd>
           </div>
 
-          <div className={styles.capability}>
-            <svg
-              aria-hidden="true"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" />
-            </svg>
-            <div>
-              <h3>Favoritos y candidaturas sin registro</h3>
-              <p>
-                Marca ofertas de interés y registra tus aplicaciones en este navegador sin crear una
-                cuenta.
-              </p>
-            </div>
+          <div className={styles.editorialItem}>
+            <dt>Guarda ofertas sin crear cuenta</dt>
+            <dd>
+              Marca favoritos y registra tus candidaturas al instante; todo queda guardado solo en
+              este navegador.
+            </dd>
           </div>
 
-          <div className={styles.capability}>
-            <svg
-              aria-hidden="true"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-              <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-              <path d="M9 17h6" />
-              <path d="M9 13h6" />
-            </svg>
-            <div>
-              <h3>Detalle técnico completo</h3>
-              <p>
-                Cada oferta reúne descripción, responsabilidades, requisitos y contexto de la
-                empresa en lectura clara.
-              </p>
-            </div>
+          <div className={styles.editorialItem}>
+            <dt>Fichas completas antes de aplicar</dt>
+            <dd>
+              Revisa responsabilidades, requisitos, stack técnico y contexto de la empresa con
+              lectura clara.
+            </dd>
           </div>
-        </div>
+        </dl>
       </section>
     </main>
   )

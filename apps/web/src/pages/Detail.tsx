@@ -4,9 +4,13 @@ import { useMemo } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import snarkdown from 'snarkdown'
 import { ApplyButton } from '../components/ApplyButton'
+import { CopyLinkButton } from '../components/CopyLinkButton'
 import { FavoriteButton } from '../components/FavoriteButton'
 import { JobTags } from '../components/JobTags'
 import skeleton from '../components/Skeleton.module.css'
+import { StatusState } from '../components/StatusState'
+import statusStyles from '../components/StatusState.module.css'
+import { getLabel, LEVEL_OPTIONS, MODALITY_OPTIONS } from '../constants/filters'
 import { useJob } from '../hooks/useJob'
 import buttonStyles from '../styles/button.module.css'
 import styles from './Detail.module.css'
@@ -28,10 +32,9 @@ function getBackNavigation(state: unknown): { to: string; label: string } {
   if (typeof state === 'object' && state !== null && 'from' in state) {
     const from = (state as { from?: unknown }).from
     if (typeof from === 'string' && from.startsWith('/')) {
-      return {
-        to: from,
-        label: from.startsWith('/saved') ? 'Guardados' : 'Empleos',
-      }
+      if (from === '/') return { to: '/', label: 'Inicio' }
+      if (from.startsWith('/saved')) return { to: from, label: 'Guardados' }
+      return { to: from, label: 'Empleos' }
     }
   }
   return { to: '/search', label: 'Empleos' }
@@ -40,6 +43,8 @@ function getBackNavigation(state: unknown): { to: string; label: string } {
 function JobDetail({ job }: { job: Job }) {
   const location = useLocation()
   const backNav = getBackNavigation(location.state)
+  const modalityLabel = getLabel(MODALITY_OPTIONS, job.data.modality)
+  const showLocationRow = job.location.trim().toLowerCase() !== modalityLabel.trim().toLowerCase()
 
   return (
     <>
@@ -47,17 +52,25 @@ function JobDetail({ job }: { job: Job }) {
       <meta name="description" content={job.description} />
 
       <div className={styles.container}>
-        <nav className={styles.breadcrumb} aria-label="Ruta de navegación">
-          <Link to={backNav.to} className={styles.breadcrumbButton}>
-            {backNav.label}
-          </Link>
-          <span className={styles.breadcrumbSeparator} aria-hidden="true">
-            /
-          </span>
-          <span className={styles.breadcrumbCurrent} aria-current="page">
-            {job.title}
-          </span>
-        </nav>
+        <div className={styles.topBar}>
+          <nav className={styles.breadcrumb} aria-label="Ruta de navegación">
+            <ol className={styles.breadcrumbList}>
+              <li className={styles.breadcrumbItem}>
+                <Link to={backNav.to} className={styles.breadcrumbButton}>
+                  {backNav.label}
+                </Link>
+              </li>
+              <li className={styles.breadcrumbItem} aria-current="page">
+                <span className={styles.breadcrumbSeparator} aria-hidden="true">
+                  /
+                </span>
+                <span className={styles.breadcrumbCurrent}>{job.title}</span>
+              </li>
+            </ol>
+          </nav>
+
+          <CopyLinkButton compactOnMobile />
+        </div>
       </div>
 
       <div className={styles.layout}>
@@ -70,8 +83,33 @@ function JobDetail({ job }: { job: Job }) {
         </header>
 
         <aside className={styles.aside} data-sticky-actions="" aria-label="Acciones de la oferta">
-          <ApplyButton jobId={job.id} label="Aplicar ahora" className={styles.applyButton} />
-          <FavoriteButton jobId={job.id} showLabel compactOnMobile />
+          <dl className={styles.summaryList}>
+            <div className={styles.summaryRow}>
+              <dt>Empresa</dt>
+              <dd>{job.company}</dd>
+            </div>
+            {showLocationRow && (
+              <div className={styles.summaryRow}>
+                <dt>Ubicación</dt>
+                <dd>{job.location}</dd>
+              </div>
+            )}
+            <div className={styles.summaryRow}>
+              <dt>Modalidad</dt>
+              <dd>{modalityLabel}</dd>
+            </div>
+            <div className={styles.summaryRow}>
+              <dt>Nivel</dt>
+              <dd>{getLabel(LEVEL_OPTIONS, job.data.level)}</dd>
+            </div>
+          </dl>
+
+          <div className={styles.asideActions}>
+            <ApplyButton jobId={job.id} label="Aplicar ahora" className={styles.applyButton} />
+            <FavoriteButton jobId={job.id} showLabel compactOnMobile />
+          </div>
+
+          <p className={styles.asideNote}>Se guarda solo en este navegador, sin cuenta.</p>
         </aside>
 
         <div className={styles.body}>
@@ -110,8 +148,19 @@ function JobDetailSkeleton() {
           </div>
 
           <div className={styles.aside}>
-            <span className={styles.skeletonButton} />
-            <span className={styles.skeletonButton} />
+            <div className={styles.summaryList}>
+              {Array.from({ length: 4 }, (_, index) => (
+                <div key={index} className={styles.summaryRow}>
+                  <span className={styles.skeletonSummaryLabel} />
+                  <span className={styles.skeletonSummaryValue} />
+                </div>
+              ))}
+            </div>
+            <div className={styles.asideActions}>
+              <span className={styles.skeletonButton} />
+              <span className={styles.skeletonButton} />
+            </div>
+            <span className={styles.skeletonAsideNote} />
           </div>
 
           <div className={styles.body}>
@@ -147,12 +196,17 @@ export default function DetailPage() {
     return (
       <main id="main-content" tabIndex={-1} className={styles.page}>
         <title>Oferta no encontrada - DevJobs</title>
-        <div className={styles.error}>
-          <h1 className={styles.errorTitle}>Oferta no encontrada</h1>
-          <Link to="/search" className={styles.errorButton}>
-            Ver todos los empleos
-          </Link>
-        </div>
+        <StatusState
+          variant="page"
+          title="Oferta no encontrada"
+          titleAs="h1"
+          description="La oferta que buscas no existe o ya no forma parte del catálogo."
+          actions={
+            <Link to="/search" className={statusStyles.primaryLink}>
+              Ver todos los empleos
+            </Link>
+          }
+        />
       </main>
     )
   }
@@ -161,17 +215,23 @@ export default function DetailPage() {
     return (
       <main id="main-content" tabIndex={-1} className={styles.page}>
         <title>Error - DevJobs</title>
-        <div className={styles.error} role="alert">
-          <h1 className={styles.errorTitle}>No se ha podido cargar la oferta</h1>
-          <div className={styles.errorActions}>
-            <button type="button" className={buttonStyles.secondary} onClick={retry}>
-              Reintentar
-            </button>
-            <Link to="/search" className={styles.errorButton}>
-              Ver todos los empleos
-            </Link>
-          </div>
-        </div>
+        <StatusState
+          variant="page"
+          role="alert"
+          title="No se ha podido cargar la oferta"
+          titleAs="h1"
+          description="Comprueba tu conexión e inténtalo de nuevo o vuelve al listado."
+          actions={
+            <>
+              <button type="button" className={buttonStyles.secondary} onClick={retry}>
+                Reintentar
+              </button>
+              <Link to="/search" className={statusStyles.tonalLink}>
+                Ver todos los empleos
+              </Link>
+            </>
+          }
+        />
       </main>
     )
   }

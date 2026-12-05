@@ -74,4 +74,25 @@ describe('useSavedJobs', () => {
 
     await waitFor(() => expect(result.current.jobs.map(({ id }) => id)).toEqual(['job-2']))
   })
+
+  test('abre Candidaturas automáticamente si no hay favoritos pero sí candidaturas', async () => {
+    useFavoritesStore.setState({ favorites: [] })
+    useApplicationsStore.setState({ appliedJobIds: ['job-3'] })
+
+    const { result } = renderSavedJobs('/saved')
+    await waitFor(() => expect(result.current.jobs).toHaveLength(1))
+
+    expect(result.current.tab).toBe('applications')
+    expect(result.current.jobs.map(({ id }) => id)).toEqual(['job-3'])
+  })
+
+  test('respeta la pestaña explícita Favoritos aunque esté vacía y haya candidaturas', () => {
+    useFavoritesStore.setState({ favorites: [] })
+    useApplicationsStore.setState({ appliedJobIds: ['job-3'] })
+
+    const { result } = renderSavedJobs('/saved?tab=favorites')
+
+    expect(result.current.tab).toBe('favorites')
+    expect(result.current.isEmpty).toBe(true)
+  })
 })
