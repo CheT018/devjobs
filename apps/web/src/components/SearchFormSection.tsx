@@ -24,7 +24,7 @@ interface SearchFormSectionProps {
 }
 
 interface ActiveCriterion {
-  key: 'text' | keyof SearchFilters
+  key: keyof SearchFilters
   category: string
   value: string
 }
@@ -104,22 +104,11 @@ export function SearchFormSection({
   }
 
   const handleRemoveCriterion = (key: ActiveCriterion['key']) => {
-    if (key === 'text') {
-      commitNow('')
-      inputRef.current?.focus()
-      return
-    }
     onFilterChange(key, '')
   }
 
+  // El texto buscado ya ofrece su propio botón «×» en la barra; aquí solo van filtros de faceta
   const activeCriteria: ActiveCriterion[] = []
-  if (text) {
-    activeCriteria.push({
-      key: 'text',
-      category: 'Búsqueda',
-      value: `«${text}»`,
-    })
-  }
   if (filters.technology) {
     activeCriteria.push({
       key: 'technology',
@@ -148,6 +137,9 @@ export function SearchFormSection({
       value: getLabel(LEVEL_OPTIONS, filters.level),
     })
   }
+  const showResetAll = Boolean(
+    onReset && (activeCriteria.length > 1 || (activeCriteria.length === 1 && text)),
+  )
 
   return (
     <section className={styles.section}>
@@ -251,7 +243,7 @@ export function SearchFormSection({
             value={filters.location}
             onChange={handleFilterChange('location')}
           >
-            <option value="">{isLocationDisabled ? 'Sin ciudad (remoto)' : 'Ubicación'}</option>
+            <option value="">{isLocationDisabled ? 'Solo remoto' : 'Ubicación'}</option>
             {hasCustomLocation && <option value={filters.location}>{filters.location}</option>}
             {LOCATION_GROUPS.map((group) => (
               <optgroup key={group.label} label={group.label}>
@@ -329,7 +321,7 @@ export function SearchFormSection({
               ))}
             </ul>
 
-            {onReset && (
+            {showResetAll && (
               <button type="button" className={styles.resetButton} onClick={handleReset}>
                 Limpiar todo
               </button>

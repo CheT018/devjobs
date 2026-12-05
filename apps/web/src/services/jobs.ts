@@ -34,12 +34,16 @@ export function getJob(id: string, signal?: AbortSignal): Promise<Job> {
 export interface CatalogSnapshot {
   jobs: JobSummary[]
   total: number
-  byModality: Record<JobModality, number>
-  byLevel: Record<JobLevel, number>
+  byModality: Partial<Record<JobModality, number>>
+  byLevel: Partial<Record<JobLevel, number>>
+}
+
+function settledTotal(result: PromiseSettledResult<Paginated<JobSummary>>): number | undefined {
+  return result.status === 'fulfilled' ? result.value.total : undefined
 }
 
 export async function getCatalogSnapshot(signal?: AbortSignal): Promise<CatalogSnapshot> {
-  const [preview, remote, hybrid, onsite, junior, mid, senior] = await Promise.all([
+  const [preview, remote, hybrid, onsite, junior, mid, senior] = await Promise.allSettled([
     searchJobs('limit=4&offset=0', signal),
     searchJobs('modality=remote&limit=1', signal),
     searchJobs('modality=hybrid&limit=1', signal),
@@ -49,18 +53,22 @@ export async function getCatalogSnapshot(signal?: AbortSignal): Promise<CatalogS
     searchJobs('level=senior&limit=1', signal),
   ])
 
+  if (preview.status === 'rejected') {
+    throw preview.reason
+  }
+
   return {
-    jobs: preview.data,
-    total: preview.total,
+    jobs: preview.value.data,
+    total: preview.value.total,
     byModality: {
-      remote: remote.total,
-      hybrid: hybrid.total,
-      onsite: onsite.total,
+      remote: settledTotal(remote),
+      hybrid: settledTotal(hybrid),
+      onsite: settledTotal(onsite),
     },
     byLevel: {
-      junior: junior.total,
-      mid: mid.total,
-      senior: senior.total,
+      junior: settledTotal(junior),
+      mid: settledTotal(mid),
+      senior: settledTotal(senior),
     },
   }
 }

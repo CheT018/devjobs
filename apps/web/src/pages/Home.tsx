@@ -17,24 +17,11 @@ import searchInput from '../styles/searchInput.module.css'
 import styles from './Home.module.css'
 import { preloadDetailPage } from './preload'
 
-const QUICK_GROUPS = [
-  {
-    label: 'Stack',
-    items: [
-      { label: 'React', to: '/search?technology=react' },
-      { label: 'TypeScript', to: '/search?technology=typescript' },
-      { label: 'Node.js', to: '/search?technology=node' },
-      { label: 'Python', to: '/search?technology=python' },
-    ],
-  },
-  {
-    label: 'Filtros',
-    items: [
-      { label: 'Remoto', to: '/search?modality=remote' },
-      { label: 'Junior', to: '/search?level=junior' },
-      { label: 'Senior', to: '/search?level=senior' },
-    ],
-  },
+const QUICK_STACK = [
+  { label: 'React', to: '/search?technology=react' },
+  { label: 'TypeScript', to: '/search?technology=typescript' },
+  { label: 'Node.js', to: '/search?technology=node' },
+  { label: 'Python', to: '/search?technology=python' },
 ]
 
 function loadCatalogSnapshot(_key: string, signal: AbortSignal) {
@@ -117,20 +104,16 @@ export default function HomePage() {
             </form>
 
             <nav className={styles.quickNav} aria-label="Accesos rápidos">
-              {QUICK_GROUPS.map((group) => (
-                <div key={group.label} className={styles.quickGroup}>
-                  <span className={styles.quickLabel}>{group.label}</span>
-                  <ul className={styles.quickList}>
-                    {group.items.map(({ label, to }) => (
-                      <li key={to}>
-                        <Link to={to} className={styles.quickChip}>
-                          {label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+              <span className={styles.quickLabel}>Stack</span>
+              <ul className={styles.quickList}>
+                {QUICK_STACK.map(({ label, to }) => (
+                  <li key={to}>
+                    <Link to={to} className={styles.quickChip}>
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </nav>
           </div>
 
@@ -151,28 +134,38 @@ export default function HomePage() {
                 <div className={styles.indexSection}>
                   <h3 className={styles.indexGroupTitle}>Por modalidad</h3>
                   <ul className={styles.indexList}>
-                    {MODALITY_OPTIONS.map(({ value, label }) => (
-                      <li key={value}>
-                        <Link to={`/search?modality=${value}`} className={styles.indexRow}>
-                          <span>{label}</span>
-                          <span className={styles.indexCount}>{snapshot.byModality[value]}</span>
-                        </Link>
-                      </li>
-                    ))}
+                    {MODALITY_OPTIONS.map(({ value, label }) => {
+                      const count = snapshot.byModality[value]
+                      return (
+                        <li key={value}>
+                          <Link to={`/search?modality=${value}`} className={styles.indexRow}>
+                            <span>{label}</span>
+                            {count !== undefined && (
+                              <span className={styles.indexCount}>{count}</span>
+                            )}
+                          </Link>
+                        </li>
+                      )
+                    })}
                   </ul>
                 </div>
 
                 <div className={styles.indexSection}>
                   <h3 className={styles.indexGroupTitle}>Por nivel</h3>
                   <ul className={styles.indexList}>
-                    {LEVEL_OPTIONS.map(({ value, label }) => (
-                      <li key={value}>
-                        <Link to={`/search?level=${value}`} className={styles.indexRow}>
-                          <span>{label}</span>
-                          <span className={styles.indexCount}>{snapshot.byLevel[value]}</span>
-                        </Link>
-                      </li>
-                    ))}
+                    {LEVEL_OPTIONS.map(({ value, label }) => {
+                      const count = snapshot.byLevel[value]
+                      return (
+                        <li key={value}>
+                          <Link to={`/search?level=${value}`} className={styles.indexRow}>
+                            <span>{label}</span>
+                            {count !== undefined && (
+                              <span className={styles.indexCount}>{count}</span>
+                            )}
+                          </Link>
+                        </li>
+                      )
+                    })}
                   </ul>
                 </div>
               </div>

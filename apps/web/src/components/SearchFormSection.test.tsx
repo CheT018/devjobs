@@ -146,7 +146,7 @@ describe('SearchFormSection', () => {
 
     const locationSelect = screen.getByRole('combobox', { name: 'Ubicación' })
     expect(locationSelect).toBeDisabled()
-    expect(screen.getByRole('option', { name: 'Sin ciudad (remoto)' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Solo remoto' })).toBeInTheDocument()
   })
 
   test('muestra filtros personalizados de la URL aunque no estén en la lista fija', () => {
@@ -220,6 +220,13 @@ describe('SearchFormSection', () => {
     expect(input).toHaveValue('')
     expect(input).toHaveFocus()
     expect(screen.queryByRole('button', { name: 'Limpiar todo' })).not.toBeInTheDocument()
+  })
+
+  test('no duplica el texto buscado como chip cuando solo hay búsqueda de texto', () => {
+    renderForm('react')
+
+    expect(screen.queryByRole('list', { name: 'Criterios activos' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Limpiar búsqueda' })).toBeInTheDocument()
   })
 
   test('enfoca el buscador al pulsar / fuera de campos editables', () => {
