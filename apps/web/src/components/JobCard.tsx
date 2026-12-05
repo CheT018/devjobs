@@ -28,20 +28,11 @@ export function JobCard({ job }: { job: JobSummary }) {
           {job.company} · {job.location}
         </small>
         <p className={styles.description}>{job.description}</p>
-        <JobTags data={job.data} />
+        <JobTags data={job.data} maxTechnologies={4} />
       </div>
 
       <div className={styles.actions}>
-        <Link
-          to={detailPath}
-          state={linkState}
-          tabIndex={-1}
-          className={styles.details}
-          {...preload}
-        >
-          Ver detalles
-        </Link>
-        <ApplyButton jobId={job.id} />
+        <ApplyButton jobId={job.id} variant="tonal" className={styles.applyAction} />
         <FavoriteButton jobId={job.id} />
       </div>
     </article>
