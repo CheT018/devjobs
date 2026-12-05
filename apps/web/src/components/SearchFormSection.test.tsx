@@ -115,4 +115,88 @@ describe('SearchFormSection', () => {
 
     expect(onFiltersChange).toHaveBeenCalledExactlyOnceWith({ ...NO_FILTERS, modality: 'remote' })
   })
+
+  test('sincroniza Ubicación Remoto y Modalidad Presencial para evitar combinaciones imposibles', () => {
+    const onFiltersChange = vi.fn()
+    const { rerender } = render(
+      <SearchFormSection
+        text=""
+        filters={{ ...NO_FILTERS, modality: 'onsite' }}
+        onTextChange={vi.fn()}
+        onFiltersChange={onFiltersChange}
+      />,
+    )
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Ubicación' }), {
+      target: { value: 'Remoto' },
+    })
+    expect(onFiltersChange).toHaveBeenLastCalledWith({
+      ...NO_FILTERS,
+      location: 'Remoto',
+      modality: '',
+    })
+
+    rerender(
+      <SearchFormSection
+        text=""
+        filters={{ ...NO_FILTERS, location: 'Remoto' }}
+        onTextChange={vi.fn()}
+        onFiltersChange={onFiltersChange}
+      />,
+    )
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Modalidad' }), {
+      target: { value: 'onsite' },
+    })
+    expect(onFiltersChange).toHaveBeenLastCalledWith({
+      ...NO_FILTERS,
+      location: '',
+      modality: 'onsite',
+    })
+  })
+
+  test('muestra filtros personalizados de la URL aunque no estén en la lista fija', () => {
+    render(
+      <SearchFormSection
+        text=""
+        filters={{ ...NO_FILTERS, technology: 'rust', location: 'Sevilla' }}
+        onTextChange={vi.fn()}
+        onFiltersChange={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('combobox', { name: 'Tecnología' })).toHaveValue('rust')
+    expect(screen.getByRole('combobox', { name: 'Ubicación' })).toHaveValue('Sevilla')
+  })
+
+  test('muestra «Limpiar filtros» cuando hay criterios activos y resetea todo', () => {
+    const onReset = vi.fn()
+    function ResettableParent() {
+      const [text, setText] = useState('react')
+      const [filters, setFilters] = useState<SearchFilters>({ ...NO_FILTERS, level: 'senior' })
+      return (
+        <SearchFormSection
+          text={text}
+          filters={filters}
+          onTextChange={setText}
+          onFiltersChange={setFilters}
+          onReset={() => {
+            onReset()
+            setText('')
+            setFilters(NO_FILTERS)
+          }}
+        />
+      )
+    }
+
+    render(<ResettableParent />)
+
+    const input = screen.getByRole('searchbox', { name: 'Buscar empleos' })
+    fireEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
+
+    expect(onReset).toHaveBeenCalledOnce()
+    expect(input).toHaveValue('')
+    expect(input).toHaveFocus()
+    expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument()
+  })
 })
