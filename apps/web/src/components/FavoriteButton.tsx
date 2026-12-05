@@ -4,12 +4,14 @@ import styles from './FavoriteButton.module.css'
 
 interface FavoriteButtonProps {
   jobId: string
+  describedBy?: string
   showLabel?: boolean
   compactOnMobile?: boolean
 }
 
 export function FavoriteButton({
   jobId,
+  describedBy,
   showLabel = false,
   compactOnMobile = false,
 }: FavoriteButtonProps) {
@@ -58,6 +60,7 @@ export function FavoriteButton({
       onClick={handleClick}
       className={className}
       aria-label={showLabel && !compactOnMobile ? undefined : label}
+      aria-describedby={describedBy}
       aria-pressed={isFavorite}
       title={showLabel && !compactOnMobile ? undefined : label}
     >

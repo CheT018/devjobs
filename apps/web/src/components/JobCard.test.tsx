@@ -59,10 +59,12 @@ describe('JobCard', () => {
     const remoteLink = screen.getByRole('link', { name: 'Remoto' })
     expect(remoteLink).toHaveAttribute('data-active', 'true')
     expect(remoteLink).toHaveAttribute('href', '/search')
+    expect(remoteLink).toHaveAccessibleDescription('Quitar filtro activo')
 
     const reactLink = screen.getByRole('link', { name: 'React' })
     expect(reactLink).not.toHaveAttribute('data-active')
     expect(reactLink).toHaveAttribute('href', '/search?modality=remote&technology=react')
+    expect(reactLink).toHaveAccessibleDescription('Añadir filtro a la búsqueda')
   })
 
   test('limita las tecnologías visibles a 4 y muestra el contador +N', () => {
@@ -99,6 +101,15 @@ describe('JobCard', () => {
     expect(useToastStore.getState().toast?.message).toBe('Oferta quitada de favoritos.')
   })
 
+  test('asocia Aplicar y Favoritos con el título de la oferta mediante aria-describedby', () => {
+    renderCard()
+
+    expect(screen.getByRole('button', { name: 'Aplicar' })).toHaveAccessibleDescription(JOB.title)
+    expect(screen.getByRole('button', { name: 'Agregar a favoritos' })).toHaveAccessibleDescription(
+      JOB.title,
+    )
+  })
+
   test('al aplicar, muestra estado y retirada sin depender de hover y permite retirar', async () => {
     const user = renderCard()
 
@@ -107,6 +118,11 @@ describe('JobCard', () => {
     const applied = screen.getByRole('button', { name: /Aplicado/ })
     expect(applied).toHaveTextContent('Aplicado')
     expect(applied).toHaveTextContent('Retirar')
+    expect(applied).toHaveAttribute('data-just-applied', 'true')
+    expect(applied).toHaveAccessibleDescription(JOB.title)
+
+    await user.unhover(applied)
+    expect(applied).not.toHaveAttribute('data-just-applied')
 
     useApplicationsStore.getState().apply('job-1')
     expect(useApplicationsStore.getState().appliedJobIds).toEqual(['job-1'])

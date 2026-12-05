@@ -69,6 +69,65 @@ describe('UndoToast', () => {
     expect(screen.queryByText('Candidatura retirada.')).not.toBeInTheDocument()
   })
 
+  test('anuncia los atajos en la región aria-live y permite enfocar con F6 restaurando foco al cerrar', async () => {
+    const user = userEvent.setup()
+    const onUndo = vi.fn()
+    render(
+      <>
+        <button type="button">Origen</button>
+        <UndoToast />
+      </>,
+    )
+
+    const trigger = screen.getByRole('button', { name: 'Origen' })
+    trigger.focus()
+
+    act(() => {
+      useToastStore.getState().show({
+        message: 'Candidatura retirada.',
+        undoLabel: 'Deshacer',
+        onUndo,
+      })
+    })
+
+    const liveRegion = document.querySelector('[aria-live="polite"]')
+    expect(liveRegion).toHaveTextContent(/Control más Z.*F6/)
+
+    await user.keyboard('{F6}')
+    expect(screen.getByRole('button', { name: 'Deshacer' })).toHaveFocus()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByText('Candidatura retirada.')).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+  })
+
+  test('mantiene abiertos los avisos con Deshacer durante 9 segundos', () => {
+    vi.useFakeTimers()
+    try {
+      render(<UndoToast />)
+
+      act(() => {
+        useToastStore.getState().show({
+          message: 'Candidatura retirada.',
+          undoLabel: 'Deshacer',
+          onUndo: vi.fn(),
+        })
+      })
+
+      act(() => {
+        vi.advanceTimersByTime(8999)
+      })
+      expect(screen.getByText('Candidatura retirada.')).toBeVisible()
+
+      act(() => {
+        vi.advanceTimersByTime(1)
+      })
+      expect(screen.queryByText('Candidatura retirada.')).not.toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   test('pausa el cierre automático mientras el usuario pasa el puntero por encima', () => {
     vi.useFakeTimers()
     try {

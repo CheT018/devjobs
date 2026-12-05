@@ -47,6 +47,10 @@ export default function SearchPage() {
   } = useJobSearch()
 
   const isFirstLoad = loading && jobs.length === 0
+  const resultsSummary =
+    !failed && !isFirstLoad && !isPageOutOfRange
+      ? formatResultsSummary(total, currentPage, jobs.length)
+      : ''
 
   const criteriaLabels = [
     text ? `«${text}»` : '',
@@ -136,11 +140,9 @@ export default function SearchPage() {
           <div className={styles.resultsMeta}>
             <h2 className={styles.heading}>Resultados de búsqueda</h2>
 
-            {!failed && !isFirstLoad && !isPageOutOfRange && (
-              <p className={styles.summary} aria-live="polite" aria-atomic="true">
-                {formatResultsSummary(total, currentPage, jobs.length)}
-              </p>
-            )}
+            <p className={styles.summary} aria-live="polite" aria-atomic="true">
+              {resultsSummary}
+            </p>
           </div>
 
           <CopyLinkButton compactOnMobile />
