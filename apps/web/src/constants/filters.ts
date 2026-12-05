@@ -26,6 +26,68 @@ export const TECHNOLOGY_OPTIONS: Option[] = [
   { value: 'terraform', label: 'Terraform' },
 ]
 
+const TECHNOLOGY_LABELS: Record<string, string> = {
+  ...Object.fromEntries(TECHNOLOGY_OPTIONS.map(({ value, label }) => [value, label])),
+  'active-directory': 'Active Directory',
+  'adobe-xd': 'Adobe XD',
+  api: 'API',
+  'api-documentation': 'API Documentation',
+  'computer-vision': 'Computer Vision',
+  csharp: 'C#',
+  css: 'CSS',
+  dax: 'DAX',
+  dbt: 'dbt',
+  dotnet: '.NET',
+  fastapi: 'FastAPI',
+  gcp: 'GCP',
+  'github-actions': 'GitHub Actions',
+  golang: 'Go',
+  graphql: 'GraphQL',
+  grpc: 'gRPC',
+  ios: 'iOS',
+  'jetpack-compose': 'Jetpack Compose',
+  'kali-linux': 'Kali Linux',
+  mlops: 'MLOps',
+  mvvm: 'MVVM',
+  mysql: 'MySQL',
+  nextjs: 'Next.js',
+  nlp: 'NLP',
+  office365: 'Office 365',
+  'penetration-testing': 'Penetration Testing',
+  php: 'PHP',
+  powerbi: 'Power BI',
+  'product-strategy': 'Product Strategy',
+  pytorch: 'PyTorch',
+  r: 'R',
+  'react-native': 'React Native',
+  safe: 'SAFe',
+  'scikit-learn': 'scikit-learn',
+  'security-tools': 'Security Tools',
+  siem: 'SIEM',
+  'sql-server': 'SQL Server',
+  swiftui: 'SwiftUI',
+  tailwind: 'Tailwind CSS',
+  'technical-writing': 'Technical Writing',
+  tensorflow: 'TensorFlow',
+  'test-case-management': 'Test Case Management',
+  'user-research': 'User Research',
+  vue: 'Vue.js',
+  web3: 'Web3',
+  xcode: 'Xcode',
+}
+
+export function formatTechnologyLabel(slug: string): string {
+  const normalized = slug.trim().toLowerCase()
+  const known = TECHNOLOGY_LABELS[normalized]
+  if (known) return known
+
+  return slug
+    .split('-')
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ')
+}
+
 export const LOCATION_OPTIONS: string[] = [
   'Remoto',
   'Barcelona',

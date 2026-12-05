@@ -1,5 +1,7 @@
 import { Link, NavLink } from 'react-router'
 import { useTheme } from '../hooks/useTheme'
+import { useApplicationsStore } from '../store/applicationsStore'
+import { useFavoritesStore } from '../store/favoritesStore'
 import styles from './Header.module.css'
 
 function ThemeToggle() {
@@ -31,40 +33,47 @@ function ThemeToggle() {
 }
 
 export function Header() {
+  const favoritesCount = useFavoritesStore((state) => state.favorites.length)
+  const applicationsCount = useApplicationsStore((state) => state.appliedJobIds.length)
+  const savedCount = favoritesCount + applicationsCount
+
   return (
     <header className={styles.header}>
-      <Link to="/" className={styles.logo}>
-        <svg
-          aria-hidden="true"
-          fill="none"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          viewBox="0 0 24 24"
-        >
-          <polyline points="16 18 22 12 16 6" />
-          <polyline points="8 6 2 12 8 18" />
-        </svg>
-        DevJobs
-      </Link>
+      <div className={styles.inner}>
+        <Link to="/" className={styles.logo}>
+          <svg
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+          >
+            <polyline points="16 18 22 12 16 6" />
+            <polyline points="8 6 2 12 8 18" />
+          </svg>
+          DevJobs
+        </Link>
 
-      <div className={styles.controls}>
-        <nav className={styles.nav} aria-label="Principal">
-          <NavLink
-            to="/search"
-            className={({ isActive }) => (isActive ? styles.active : undefined)}
-          >
-            Empleos
-          </NavLink>
-          <NavLink
-            to="/saved"
-            className={({ isActive }) => (isActive ? styles.active : undefined)}
-          >
-            Guardados
-          </NavLink>
-        </nav>
-        <ThemeToggle />
+        <div className={styles.controls}>
+          <nav className={styles.nav} aria-label="Principal">
+            <NavLink
+              to="/search"
+              className={({ isActive }) => (isActive ? styles.active : undefined)}
+            >
+              Empleos
+            </NavLink>
+            <NavLink
+              to="/saved"
+              className={({ isActive }) => (isActive ? styles.active : undefined)}
+            >
+              Guardados
+              {savedCount > 0 && <span className={styles.count}>{savedCount}</span>}
+            </NavLink>
+          </nav>
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   )

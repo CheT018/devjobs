@@ -18,7 +18,7 @@ export function JobCard({ job }: { job: JobSummary }) {
       data-modality={job.data.modality}
       data-level={job.data.level}
     >
-      <div>
+      <div className={styles.content}>
         <h3 className={styles.heading}>
           <Link className={styles.title} to={detailPath} state={linkState} {...preload}>
             {job.title}

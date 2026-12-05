@@ -95,8 +95,11 @@ export default function SearchPage() {
             </Link>
           </div>
         ) : (
-          <div className={loading ? styles.resultsLoading : styles.results} aria-busy={loading}>
-            <JobListings jobs={jobs} onClearFilters={hasActiveSearch ? clearAll : undefined} />
+          <div className={styles.resultsFrame}>
+            {loading && <div className={styles.progressBar} aria-hidden="true" />}
+            <div className={loading ? styles.resultsLoading : styles.results} aria-busy={loading}>
+              <JobListings jobs={jobs} onClearFilters={hasActiveSearch ? clearAll : undefined} />
+            </div>
           </div>
         )}
 
