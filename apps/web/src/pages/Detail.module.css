@@ -22,8 +22,8 @@
   display: grid;
   grid-template-areas:
     'header'
-    'aside'
-    'body';
+    'body'
+    'aside';
 
   @media (min-width: 1024px) {
     grid-template-columns: minmax(0, 42rem) 18rem;
@@ -53,6 +53,11 @@
 }
 
 .errorButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.5rem;
+  border-radius: 0.25rem;
   color: var(--accent);
   font-size: 1rem;
   text-decoration: none;
@@ -62,16 +67,26 @@
   text-decoration: underline;
 }
 
+.errorButton:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .breadcrumb {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  gap: 0.5rem;
   font-size: 0.875rem;
   color: var(--text-muted);
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
 
 .breadcrumbButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-block: 0.5rem;
   color: inherit;
   font-size: inherit;
   font-weight: 500;
@@ -91,7 +106,7 @@
 }
 
 .breadcrumbSeparator {
-  margin: 0 0.5rem;
+  color: var(--text-muted);
 }
 
 .breadcrumbCurrent {
@@ -105,22 +120,49 @@
   border-bottom: 1px solid var(--border);
 }
 
-/* En pantallas anchas acompaña al scroll; debajo de la cabecera fija */
+/* En móvil permanece accesible al pulgar abajo; en pantallas anchas acompaña a la derecha */
 .aside {
   grid-area: aside;
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 0.75rem;
-  margin-bottom: 2.5rem;
+  margin-inline: -1.25rem;
+  padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background-color: var(--header-bg);
+  backdrop-filter: blur(12px);
+
+  > * {
+    flex: 1 1 auto;
+  }
+
+  @media (min-width: 640px) {
+    margin-inline: -2rem;
+    padding-inline: 2rem;
+  }
 
   @media (min-width: 1024px) {
     position: sticky;
     top: 5rem;
+    bottom: auto;
+    z-index: auto;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    margin-inline: 0;
+    margin-bottom: 2.5rem;
     padding: 1.25rem;
     border: 1px solid var(--border);
     border-radius: 0.75rem;
     background-color: var(--card-bg);
+    backdrop-filter: none;
     box-shadow: 0 1px 3px 0 var(--card-shadow);
+
+    > * {
+      flex: none;
+    }
   }
 }
 
@@ -167,6 +209,15 @@
 .sectionContent {
   color: var(--text-secondary);
   line-height: 1.75;
+  overflow-wrap: break-word;
+
+  pre {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    background-color: var(--code-bg);
+  }
 
   p {
     margin: 1rem 0;
