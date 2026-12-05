@@ -9,6 +9,11 @@ describe('UndoToast', () => {
     useToastStore.setState({ toast: null })
   })
 
+  test('mantiene montada la región aria-live antes de recibir avisos', () => {
+    const { container } = render(<UndoToast />)
+    expect(container.querySelector('[aria-live="polite"]')).toBeInTheDocument()
+  })
+
   test('muestra el aviso y permite deshacer la acción', async () => {
     const user = userEvent.setup()
     const onUndo = vi.fn()
@@ -43,5 +48,39 @@ describe('UndoToast', () => {
     await user.keyboard('{Escape}')
 
     expect(screen.queryByText('Oferta quitada de favoritos.')).not.toBeInTheDocument()
+  })
+
+  test('pausa el cierre automático mientras el usuario pasa el puntero por encima', () => {
+    vi.useFakeTimers()
+    try {
+      render(<UndoToast />)
+
+      act(() => {
+        useToastStore.getState().show({ message: 'Candidatura guardada en este navegador.' })
+      })
+
+      const toastEl = screen.getByText('Candidatura guardada en este navegador.').parentElement!
+      act(() => {
+        toastEl.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
+      })
+
+      act(() => {
+        vi.advanceTimersByTime(10000)
+      })
+      expect(screen.getByText('Candidatura guardada en este navegador.')).toBeVisible()
+
+      act(() => {
+        toastEl.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }))
+      })
+
+      act(() => {
+        vi.advanceTimersByTime(6000)
+      })
+      expect(
+        screen.queryByText('Candidatura guardada en este navegador.'),
+      ).not.toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
