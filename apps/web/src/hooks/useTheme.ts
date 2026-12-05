@@ -2,10 +2,10 @@ import { useEffect, useSyncExternalStore } from 'react'
 
 export type Theme = 'light' | 'dark'
 
-// El script de index.html lee esta misma clave antes de pintar. Sin tema guardado, la web
-// se muestra en oscuro aunque el sistema use el claro.
+// El script de index.html lee esta misma clave antes de pintar y respeta prefers-color-scheme: light
+// cuando todavía no hay preferencia guardada en localStorage.
 const STORAGE_KEY = 'devjobs-theme'
-const THEME_COLORS: Record<Theme, string> = { light: '#f8fafc', dark: '#06182a' }
+const THEME_COLORS: Record<Theme, string> = { light: '#f4f5f7', dark: '#0c1017' }
 
 const root = document.documentElement
 

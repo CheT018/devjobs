@@ -58,8 +58,9 @@
   min-height: 2.75rem;
   padding-inline: 0.5rem;
   border-radius: 0.25rem;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 1rem;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -217,6 +218,8 @@
     padding: 0.75rem 1rem;
     border-radius: 0.5rem;
     background-color: var(--code-bg);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
   }
 
   p {
@@ -234,8 +237,9 @@
 
   code {
     background-color: var(--code-bg);
-    padding: 0.2rem 0.4rem;
+    padding: 0.15rem 0.4rem;
     border-radius: 0.25rem;
+    font-family: var(--font-mono);
     font-size: 0.875em;
   }
 
