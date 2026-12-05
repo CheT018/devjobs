@@ -25,7 +25,7 @@ export function JobCard({ job }: { job: JobSummary }) {
           </Link>
         </h3>
         <small className={styles.meta}>
-          {job.company} | {job.location}
+          {job.company} · {job.location}
         </small>
         <p className={styles.description}>{job.description}</p>
         <JobTags data={job.data} />

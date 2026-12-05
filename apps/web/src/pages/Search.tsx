@@ -5,6 +5,7 @@ import { Pagination } from '../components/Pagination'
 import { SearchFormSection } from '../components/SearchFormSection'
 import { RESULTS_PER_PAGE } from '../constants/filters'
 import { useJobSearch } from '../hooks/useJobSearch'
+import buttonStyles from '../styles/button.module.css'
 import styles from './Search.module.css'
 
 function formatResultsSummary(total: number, currentPage: number, count: number): string {
@@ -67,18 +68,22 @@ export default function SearchPage() {
       />
 
       <section className={styles.section}>
-        <h2 className={styles.heading}>Resultados de búsqueda</h2>
+        <header className={styles.resultsHeader}>
+          <h2 className={styles.heading}>Resultados de búsqueda</h2>
 
-        {!failed && !isFirstLoad && !isPageOutOfRange && (
-          <p className={styles.summary} aria-live="polite" aria-atomic="true">
-            {formatResultsSummary(total, currentPage, jobs.length)}
-          </p>
-        )}
+          {!failed && !isFirstLoad && !isPageOutOfRange && (
+            <p className={styles.summary} aria-live="polite" aria-atomic="true">
+              {formatResultsSummary(total, currentPage, jobs.length)}
+            </p>
+          )}
+        </header>
 
         {failed ? (
           <div className={styles.message} role="alert">
             <p>No se han podido cargar los empleos. Inténtalo de nuevo.</p>
-            <button onClick={retry}>Reintentar</button>
+            <button type="button" className={buttonStyles.secondary} onClick={retry}>
+              Reintentar
+            </button>
           </div>
         ) : isFirstLoad ? (
           <div className={styles.results}>

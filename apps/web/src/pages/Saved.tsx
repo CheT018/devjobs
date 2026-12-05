@@ -7,6 +7,7 @@ import skeleton from '../components/Skeleton.module.css'
 import { useSavedJobs, type SavedTab } from '../hooks/useSavedJobs'
 import { useApplicationsStore } from '../store/applicationsStore'
 import { useFavoritesStore } from '../store/favoritesStore'
+import buttonStyles from '../styles/button.module.css'
 import styles from './Saved.module.css'
 
 const TABS: { value: SavedTab; label: string; empty: string }[] = [
@@ -102,7 +103,9 @@ export default function SavedPage() {
       {failed ? (
         <div className={styles.message} role="alert">
           <p>No se han podido cargar las ofertas. Inténtalo de nuevo.</p>
-          <button onClick={retry}>Reintentar</button>
+          <button type="button" className={buttonStyles.secondary} onClick={retry}>
+            Reintentar
+          </button>
         </div>
       ) : isEmpty ? (
         <div className={styles.message}>

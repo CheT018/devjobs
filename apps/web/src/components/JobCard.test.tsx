@@ -39,7 +39,7 @@ describe('JobCard', () => {
     renderCard()
 
     expect(screen.getByRole('link', { name: JOB.title })).toHaveAttribute('href', '/job/job-1')
-    expect(screen.getByText('Acme | Remoto')).toBeInTheDocument()
+    expect(screen.getByText('Acme · Remoto')).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'Etiquetas' })).toHaveTextContent('Junior')
     expect(screen.getByRole('link', { name: 'React' })).toHaveAttribute(
       'href',
