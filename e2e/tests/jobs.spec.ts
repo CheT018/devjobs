@@ -41,6 +41,16 @@ test.describe('Inicio', () => {
     await expect(page.getByRole('searchbox')).toHaveValue('React')
     await expect(jobCards(page).first()).toBeVisible()
   })
+
+  test('ofrece accesos rápidos y muestra ofertas reales del catálogo', async ({ page }) => {
+    await page.goto('/')
+
+    await expect(page.getByRole('heading', { name: 'Ofertas en el catálogo' })).toBeVisible()
+    await page.getByRole('navigation', { name: 'Accesos rápidos' }).getByRole('link', { name: 'Remoto' }).click()
+
+    await expect(page).toHaveURL(/\/search\?modality=remote/)
+    await expect(page.getByRole('combobox', { name: 'Modalidad' })).toHaveValue('remote')
+  })
 })
 
 test.describe('Búsqueda y filtros', () => {
@@ -208,10 +218,12 @@ test.describe('Detalle y candidatura', () => {
     await expect(page.getByRole('listitem').first()).toBeVisible()
   })
 
-  test('muestra nivel, modalidad y tecnologías en la tarjeta y el detalle', async ({ page }) => {
+  test('muestra nivel, modalidad y tecnologías formateadas en la tarjeta y el detalle', async ({
+    page,
+  }) => {
     await page.goto('/search')
 
-    const expectedTags = ['Senior', 'Remoto', 'react', 'node', 'javascript']
+    const expectedTags = ['Senior', 'Remoto', 'React', 'Node.js', 'JavaScript']
     const cardTags = jobCards(page).first().getByRole('list', { name: 'Etiquetas' })
     await expect(cardTags.getByRole('listitem')).toHaveText(expectedTags)
 
@@ -396,17 +408,22 @@ test.describe('Diseño adaptable', () => {
 })
 
 test.describe('Tema', () => {
-  test('usa el tema oscuro por defecto aunque el sistema use el claro', async ({ page }) => {
+  test('respeta prefers-color-scheme: light cuando no hay tema guardado y sincroniza theme-color', async ({
+    page,
+  }) => {
     await page.emulateMedia({ colorScheme: 'light' })
     await page.goto('/')
-    await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'light')
-    await expect(page.getByRole('button', { name: 'Activar tema claro' })).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f4f5f7')
+    await expect(page.getByRole('button', { name: 'Activar tema oscuro' })).toBeVisible()
   })
 
   test('recuerda el tema elegido al recargar', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' })
     await page.goto('/')
     await page.getByRole('button', { name: 'Activar tema claro' }).click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f4f5f7')
 
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
@@ -414,6 +431,7 @@ test.describe('Tema', () => {
 
     await page.reload()
     await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'light')
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0c1017')
     await expect(page.getByRole('button', { name: 'Activar tema claro' })).toBeVisible()
   })
 })
@@ -422,7 +440,11 @@ test.describe('Navegación', () => {
   test('muestra la página 404 en rutas desconocidas', async ({ page }) => {
     await page.goto('/ruta-que-no-existe')
 
-    await expect(page.getByRole('heading', { name: '404 - Página no encontrada' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Página no encontrada' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Explorar empleos' })).toHaveAttribute(
+      'href',
+      '/search',
+    )
 
     await page.getByRole('link', { name: 'Volver al inicio' }).click()
     await expect(page).toHaveURL(/\/$/)
