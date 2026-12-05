@@ -1,6 +1,6 @@
 import type { Job } from '@devjobs/shared'
 import DOMPurify from 'dompurify'
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import snarkdown from 'snarkdown'
 import { ApplyButton } from '../components/ApplyButton'
@@ -41,6 +41,7 @@ function getBackNavigation(state: unknown): { to: string; label: string } {
 }
 
 function JobDetail({ job }: { job: Job }) {
+  const titleId = useId()
   const location = useLocation()
   const backNav = getBackNavigation(location.state)
   const modalityLabel = getLabel(MODALITY_OPTIONS, job.data.modality)
@@ -57,10 +58,26 @@ function JobDetail({ job }: { job: Job }) {
             <ol className={styles.breadcrumbList}>
               <li className={styles.breadcrumbItem}>
                 <Link to={backNav.to} className={styles.breadcrumbButton}>
+                  <svg
+                    aria-hidden="true"
+                    className={styles.breadcrumbBackIcon}
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M5 12l14 0" />
+                    <path d="M5 12l6 6" />
+                    <path d="M5 12l6 -6" />
+                  </svg>
                   {backNav.label}
                 </Link>
               </li>
-              <li className={styles.breadcrumbItem} aria-current="page">
+              <li className={styles.breadcrumbCurrentItem} aria-current="page">
                 <span className={styles.breadcrumbSeparator} aria-hidden="true">
                   /
                 </span>
@@ -75,7 +92,9 @@ function JobDetail({ job }: { job: Job }) {
 
       <div className={styles.layout}>
         <header className={styles.header}>
-          <h1 className={styles.title}>{job.title}</h1>
+          <h1 id={titleId} className={styles.title}>
+            {job.title}
+          </h1>
           <p className={styles.meta}>
             {job.company} · {job.location}
           </p>
@@ -105,8 +124,13 @@ function JobDetail({ job }: { job: Job }) {
           </dl>
 
           <div className={styles.asideActions}>
-            <ApplyButton jobId={job.id} label="Aplicar ahora" className={styles.applyButton} />
-            <FavoriteButton jobId={job.id} showLabel compactOnMobile />
+            <ApplyButton
+              jobId={job.id}
+              describedBy={titleId}
+              label="Aplicar ahora"
+              className={styles.applyButton}
+            />
+            <FavoriteButton jobId={job.id} describedBy={titleId} showLabel compactOnMobile />
           </div>
 
           <p className={styles.asideNote}>Se guarda solo en este navegador, sin cuenta.</p>
