@@ -9,7 +9,7 @@ import type { SearchFilters } from '../hooks/useJobSearch'
 import searchInput from '../styles/searchInput.module.css'
 import styles from './SearchFormSection.module.css'
 
-const DEBOUNCE_MS = 500
+const DEBOUNCE_MS = 280
 
 interface SearchFormSectionProps {
   text: string
@@ -115,14 +115,15 @@ export function SearchFormSection({
         <div className={styles.searchBar}>
           <svg
             aria-hidden="true"
-            width="24"
-            height="24"
+            width="20"
+            height="20"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1"
+            strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
+            className={styles.searchIcon}
           >
             <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
             <path d="M21 21l-6 -6" />
@@ -172,6 +173,7 @@ export function SearchFormSection({
             className={styles.select}
             name="technology"
             aria-label="Tecnología"
+            data-active={filters.technology ? 'true' : undefined}
             value={filters.technology}
             onChange={handleFilterChange('technology')}
           >
@@ -188,6 +190,7 @@ export function SearchFormSection({
             className={styles.select}
             name="location"
             aria-label="Ubicación"
+            data-active={filters.location ? 'true' : undefined}
             value={filters.location}
             onChange={handleFilterChange('location')}
           >
@@ -204,6 +207,7 @@ export function SearchFormSection({
             className={styles.select}
             name="modality"
             aria-label="Modalidad"
+            data-active={filters.modality ? 'true' : undefined}
             value={filters.modality}
             onChange={handleFilterChange('modality')}
           >
@@ -219,6 +223,7 @@ export function SearchFormSection({
             className={styles.select}
             name="level"
             aria-label="Nivel de experiencia"
+            data-active={filters.level ? 'true' : undefined}
             value={filters.level}
             onChange={handleFilterChange('level')}
           >

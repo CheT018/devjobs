@@ -35,12 +35,20 @@ describe('JobCard', () => {
     vi.mocked(preloadDetailPage).mockClear()
   })
 
-  test('muestra la oferta y enlaza a su detalle', () => {
+  test('muestra la oferta y enlaza a su detalle y filtros desde las etiquetas', () => {
     renderCard()
 
     expect(screen.getByRole('link', { name: JOB.title })).toHaveAttribute('href', '/job/job-1')
     expect(screen.getByText('Acme | Remoto')).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'Etiquetas' })).toHaveTextContent('Junior')
+    expect(screen.getByRole('link', { name: 'React' })).toHaveAttribute(
+      'href',
+      '/search?technology=react',
+    )
+    expect(screen.getByRole('link', { name: 'TypeScript' })).toHaveAttribute(
+      'href',
+      '/search?technology=typescript',
+    )
   })
 
   test('marca y desmarca la oferta como favorita y lo guarda en el navegador', async () => {

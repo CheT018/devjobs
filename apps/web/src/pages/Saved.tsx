@@ -5,6 +5,8 @@ import { JobListingsSkeleton } from '../components/JobListingsSkeleton'
 import { Pagination } from '../components/Pagination'
 import skeleton from '../components/Skeleton.module.css'
 import { useSavedJobs, type SavedTab } from '../hooks/useSavedJobs'
+import { useApplicationsStore } from '../store/applicationsStore'
+import { useFavoritesStore } from '../store/favoritesStore'
 import styles from './Saved.module.css'
 
 const TABS: { value: SavedTab; label: string; empty: string }[] = [
@@ -23,6 +25,12 @@ const TABS: { value: SavedTab; label: string; empty: string }[] = [
 export default function SavedPage() {
   const { tab, currentPage, jobs, pageSize, totalPages, loading, isEmpty, failed, retry } =
     useSavedJobs()
+  const favoritesCount = useFavoritesStore((state) => state.favorites.length)
+  const applicationsCount = useApplicationsStore((state) => state.appliedJobIds.length)
+  const counts: Record<SavedTab, number> = {
+    favorites: favoritesCount,
+    applications: applicationsCount,
+  }
   const activeTab = TABS.find(({ value }) => value === tab)!
   const resultsRef = useRef<HTMLDivElement>(null)
   const emptyLinkRef = useRef<HTMLAnchorElement>(null)
@@ -84,6 +92,7 @@ export default function SavedPage() {
             aria-current={value === tab ? 'page' : undefined}
           >
             {label}
+            <span className={styles.tabCount}>{counts[value]}</span>
           </Link>
         ))}
       </nav>
@@ -106,13 +115,16 @@ export default function SavedPage() {
         <JobListingsSkeleton count={pageSize} label="Cargando ofertas guardadas..." />
       ) : (
         <>
-          <div
-            ref={resultsRef}
-            onClickCapture={handleInteractionCapture}
-            className={loading ? styles.resultsLoading : styles.results}
-            aria-busy={loading}
-          >
-            <JobListings jobs={jobs} />
+          <div className={styles.resultsFrame}>
+            {loading && <div className={styles.progressBar} aria-hidden="true" />}
+            <div
+              ref={resultsRef}
+              onClickCapture={handleInteractionCapture}
+              className={loading ? styles.resultsLoading : styles.results}
+              aria-busy={loading}
+            >
+              <JobListings jobs={jobs} />
+            </div>
           </div>
           <Pagination currentPage={currentPage} totalPages={totalPages} />
         </>

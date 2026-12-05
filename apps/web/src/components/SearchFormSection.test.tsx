@@ -60,13 +60,13 @@ describe('SearchFormSection', () => {
     vi.useRealTimers()
   })
 
-  test('aplica el texto 500 ms después de la última pulsación', () => {
+  test('aplica el texto 280 ms después de la última pulsación', () => {
     const { type, onTextChange } = renderForm()
 
     type('re')
-    vi.advanceTimersByTime(300)
+    vi.advanceTimersByTime(180)
     type('react')
-    vi.advanceTimersByTime(499)
+    vi.advanceTimersByTime(279)
     expect(onTextChange).not.toHaveBeenCalled()
 
     vi.advanceTimersByTime(1)
@@ -167,6 +167,28 @@ describe('SearchFormSection', () => {
 
     expect(screen.getByRole('combobox', { name: 'Tecnología' })).toHaveValue('rust')
     expect(screen.getByRole('combobox', { name: 'Ubicación' })).toHaveValue('Sevilla')
+  })
+
+  test('marca con data-active="true" los filtros seleccionados', () => {
+    render(
+      <SearchFormSection
+        text=""
+        filters={{ ...NO_FILTERS, technology: 'react', level: 'senior' }}
+        onTextChange={vi.fn()}
+        onFiltersChange={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('combobox', { name: 'Tecnología' })).toHaveAttribute(
+      'data-active',
+      'true',
+    )
+    expect(screen.getByRole('combobox', { name: 'Nivel de experiencia' })).toHaveAttribute(
+      'data-active',
+      'true',
+    )
+    expect(screen.getByRole('combobox', { name: 'Ubicación' })).not.toHaveAttribute('data-active')
+    expect(screen.getByRole('combobox', { name: 'Modalidad' })).not.toHaveAttribute('data-active')
   })
 
   test('muestra «Limpiar filtros» cuando hay criterios activos y resetea todo', () => {
