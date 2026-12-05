@@ -35,6 +35,9 @@ DevJobs empezó como proyecto del bootcamp de midudev en [JsCamp](https://www.js
 - Esqueletos de carga en los listados y en el detalle ([#25](https://github.com/CheT018/devjobs/pull/25)).
 - Tema claro, con un botón en la cabecera que recuerda la elección ([#26](https://github.com/CheT018/devjobs/pull/26)), contraste revisado en los dos temas y opción de retirar una candidatura ([#27](https://github.com/CheT018/devjobs/pull/27)).
 - Rendimiento: al volver a una página ya vista, las ofertas aparecen sin repetir la petición, y el código del detalle se descarga al acercarse a una oferta ([#28](https://github.com/CheT018/devjobs/pull/28)).
+- Identidad editorial-técnica propia con fuentes autohospedadas, portada con índice vivo del catálogo y sistema de diseño documentado en [`DESIGN.md`](DESIGN.md) ([#33](https://github.com/CheT018/devjobs/pull/33), [#35](https://github.com/CheT018/devjobs/pull/35)).
+- Accesibilidad y ergonomía de uso: foco visible en toda la app, atajos de teclado (`/` y `Ctrl+Z`), avisos con «Deshacer», etiquetas filtrables combinables y continuidad de filtros al volver del detalle ([#32](https://github.com/CheT018/devjobs/pull/32), [#35](https://github.com/CheT018/devjobs/pull/35), [#36](https://github.com/CheT018/devjobs/pull/36)).
+- Limpieza de primitivos CSS, barra de acciones sticky en detalle móvil, paginación compacta desde 360 px y contraste verificado en los dos temas ([#34](https://github.com/CheT018/devjobs/pull/34), [#35](https://github.com/CheT018/devjobs/pull/35), [#36](https://github.com/CheT018/devjobs/pull/36)).
 
 ## Stack
 
@@ -48,6 +51,7 @@ DevJobs empezó como proyecto del bootcamp de midudev en [JsCamp](https://www.js
 ## Estructura
 
 ```
+DESIGN.md         Sistema visual: paleta, tipografía, espaciado y componentes
 api/              Punto de entrada de la API como función de Vercel
 apps/
   api/            API REST (rutas → controladores → modelos)
