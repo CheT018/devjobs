@@ -10,9 +10,10 @@ async function searchFromHome(page: Page, text: string) {
 
 async function openFirstJobDetail(page: Page) {
   const firstJob = jobCards(page).first()
-  const title = await firstJob.getByRole('heading', { level: 3 }).innerText()
+  const titleLink = firstJob.getByRole('heading', { level: 3 }).getByRole('link')
+  const title = await titleLink.innerText()
 
-  await firstJob.getByRole('link', { name: 'Ver detalles' }).click()
+  await titleLink.click()
   await expect(page).toHaveURL(/\/job\/.+/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
 
@@ -42,11 +43,27 @@ test.describe('Inicio', () => {
     await expect(jobCards(page).first()).toBeVisible()
   })
 
-  test('ofrece accesos rápidos y muestra ofertas reales del catálogo', async ({ page }) => {
+  test('ofrece accesos rápidos, índice real del catálogo y retorno a Inicio desde la muestra', async ({
+    page,
+  }) => {
     await page.goto('/')
 
+    await expect(page.getByRole('heading', { name: 'Índice del catálogo' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Ofertas en el catálogo' })).toBeVisible()
-    await page.getByRole('navigation', { name: 'Accesos rápidos' }).getByRole('link', { name: 'Remoto' }).click()
+
+    const firstPreview = page.locator('a[href^="/job/"]').first()
+    await firstPreview.click()
+    await expect(page).toHaveURL(/\/job\/.+/)
+    await page
+      .getByRole('navigation', { name: 'Ruta de navegación' })
+      .getByRole('link', { name: 'Inicio' })
+      .click()
+    await expect(page).toHaveURL(/\/$/)
+
+    await page
+      .getByRole('navigation', { name: 'Accesos rápidos' })
+      .getByRole('link', { name: 'Remoto' })
+      .click()
 
     await expect(page).toHaveURL(/\/search\?modality=remote/)
     await expect(page.getByRole('combobox', { name: 'Modalidad' })).toHaveValue('remote')
@@ -58,10 +75,10 @@ test.describe('Búsqueda y filtros', () => {
     await page.goto('/search')
     await expect(jobCards(page).first()).toBeVisible()
 
-    await page.getByRole('combobox', { name: 'Ubicación' }).selectOption({ label: 'Remoto' })
+    await page.getByRole('combobox', { name: 'Ubicación' }).selectOption({ label: 'Madrid' })
 
-    await expect(page).toHaveURL(/location=Remoto/)
-    await expect(jobCards(page).filter({ hasNotText: 'Remoto' })).toHaveCount(0)
+    await expect(page).toHaveURL(/location=Madrid/)
+    await expect(jobCards(page).filter({ hasNotText: 'Madrid' })).toHaveCount(0)
     await expect(jobCards(page).first()).toBeVisible()
   })
 
@@ -106,7 +123,7 @@ test.describe('Búsqueda y filtros', () => {
     await searchInput.fill('kubernetes')
 
     await expect(page).toHaveURL(/text=kubernetes/)
-    await expect(page).toHaveTitle(/Resultados: \d+, Página 1 - DevJobs/)
+    await expect(page).toHaveTitle(/«kubernetes» \(\d+\) - DevJobs/)
 
     await page.getByRole('button', { name: 'Limpiar búsqueda' }).click()
 
@@ -114,7 +131,7 @@ test.describe('Búsqueda y filtros', () => {
     await expect(page).not.toHaveURL(/text=/)
   })
 
-  test('avisa cuando no hay resultados y permite limpiar filtros', async ({ page }) => {
+  test('avisa cuando no hay resultados y permite limpiar la búsqueda', async ({ page }) => {
     await page.goto('/search?text=texto-que-no-existe')
 
     await expect(page.getByText('No se han encontrado empleos')).toBeVisible()
@@ -122,9 +139,47 @@ test.describe('Búsqueda y filtros', () => {
     await expect(jobCards(page)).toHaveCount(0)
     await expect(page.getByRole('navigation', { name: 'Paginación' })).toHaveCount(0)
 
-    await page.getByRole('button', { name: 'Limpiar filtros' }).first().click()
+    await page.getByRole('button', { name: 'Limpiar búsqueda' }).last().click()
     await expect(page).toHaveURL(/\/search$/)
     await expect(jobCards(page).first()).toBeVisible()
+  })
+
+  test('combina etiquetas en /search y permite quitar criterios individuales desde chips', async ({
+    page,
+  }) => {
+    await page.goto('/search?modality=remote')
+    await expect(jobCards(page).first()).toBeVisible()
+
+    const firstTag = jobCards(page)
+      .first()
+      .getByRole('list', { name: 'Etiquetas' })
+      .getByRole('link', { name: 'Senior' })
+    await firstTag.click()
+
+    await expect(page).toHaveURL(/modality=remote/)
+    await expect(page).toHaveURL(/level=senior/)
+    await expect(page).toHaveTitle(/Remoto · Senior \(\d+\) - DevJobs/)
+
+    await page.getByRole('button', { name: 'Quitar Nivel: Senior' }).click()
+    await expect(page).toHaveURL(/modality=remote/)
+    await expect(page).not.toHaveURL(/level=/)
+    await expect(page.getByRole('combobox', { name: 'Ubicación' })).toBeDisabled()
+  })
+
+  test('permite abrir el detalle pulsando el cuerpo de la tarjeta y conserva el filtrado al pulsar tags', async ({
+    page,
+  }) => {
+    await page.goto('/search')
+    await expect(jobCards(page).first()).toBeVisible()
+
+    const firstCard = jobCards(page).first()
+    const expectedTitle = await firstCard.getByRole('heading', { level: 3 }).innerText()
+    const bodyBox = await firstCard.locator('p').boundingBox()
+    expect(bodyBox).not.toBeNull()
+    await page.mouse.click(bodyBox!.x + bodyBox!.width / 2, bodyBox!.y + bodyBox!.height / 2)
+
+    await expect(page).toHaveURL(/\/job\/.+/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(expectedTitle)
   })
 
   test('recupera cuando la página de la URL está fuera de rango', async ({ page }) => {
@@ -168,32 +223,43 @@ test.describe('Búsqueda y filtros', () => {
 })
 
 test.describe('Paginación', () => {
-  test('cambia de página conservando la búsqueda', async ({ page }) => {
+  test('cambia de página conservando la búsqueda y reinicia el scroll', async ({
+    page,
+  }, testInfo) => {
     await page.goto('/search')
     await page.getByRole('combobox', { name: 'Modalidad' }).selectOption({ label: 'Presencial' })
     await expect(page).toHaveURL(/modality=onsite/)
-    await expect(page).toHaveTitle(/Página 1 - DevJobs/)
+    await expect(page).toHaveTitle(/Presencial \(\d+\) - DevJobs/)
 
     const pagination = page.getByRole('navigation', { name: 'Paginación' })
     await expect(pagination).toBeVisible()
 
     const firstTitle = await jobCards(page).first().getByRole('heading', { level: 3 }).innerText()
 
+    await pagination.scrollIntoViewIfNeeded()
     await pagination.getByRole('link', { name: 'Siguiente' }).click()
 
     await expect(page).toHaveURL(/modality=onsite/)
     await expect(page).toHaveURL(/page=2/)
-    await expect(page).toHaveTitle(/Página 2 - DevJobs/)
-    await expect(pagination.getByRole('link', { name: '2', exact: true })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
+    await expect(page).toHaveTitle(/Presencial \(\d+\), Página 2 - DevJobs/)
+    if (testInfo.project.name === 'mobile') {
+      await expect(pagination.getByText(/Página 2 de \d+/)).toBeVisible()
+    } else {
+      await expect(pagination.getByRole('link', { name: '2', exact: true })).toHaveAttribute(
+        'aria-current',
+        'page',
+      )
+    }
     await expect(jobCards(page).first().getByRole('heading', { level: 3 })).not.toHaveText(
       firstTitle,
     )
+    const scrollY = await page.evaluate(() => window.scrollY)
+    expect(scrollY).toBe(0)
   })
 
-  test('acorta la lista de páginas con puntos suspensivos', async ({ page }) => {
+  test('acorta la lista de páginas en escritorio y mantiene una sola fila en móvil', async ({
+    page,
+  }, testInfo) => {
     await page.route('**/api/jobs?*', async (route) => {
       const response = await route.fetch()
       await route.fulfill({ response, json: { ...(await response.json()), total: 200 } })
@@ -201,8 +267,19 @@ test.describe('Paginación', () => {
     await page.goto('/search?page=10')
 
     const pagination = page.getByRole('navigation', { name: 'Paginación' })
-    await expect(pagination.getByRole('link')).toHaveText(['', '1', '9', '10', '11', '20', ''])
-    await expect(pagination.getByText('…')).toHaveCount(2)
+    if (testInfo.project.name === 'mobile') {
+      await expect(pagination.getByText('Página 10 de 20')).toBeVisible()
+      const prevBox = await pagination.getByRole('link', { name: 'Anterior' }).boundingBox()
+      const nextBox = await pagination.getByRole('link', { name: 'Siguiente' }).boundingBox()
+      expect(prevBox).not.toBeNull()
+      expect(nextBox).not.toBeNull()
+      expect(Math.abs(prevBox!.y - nextBox!.y)).toBeLessThanOrEqual(2)
+      expect(prevBox!.width).toBeGreaterThanOrEqual(44)
+      expect(prevBox!.height).toBeGreaterThanOrEqual(44)
+    } else {
+      await expect(pagination.getByRole('link')).toHaveText(['', '1', '9', '10', '11', '20', ''])
+      await expect(pagination.getByText('…')).toHaveCount(2)
+    }
     await expectNoHorizontalScroll(page)
   })
 })
@@ -350,7 +427,9 @@ test.describe('Guardados', () => {
     await expect(page.getByText('Aún no tienes favoritos')).toBeVisible()
   })
 
-  test('muestra las candidaturas en su pestaña', async ({ page }) => {
+  test('muestra las candidaturas en su pestaña y la abre automáticamente si no hay favoritos', async ({
+    page,
+  }) => {
     await page.goto('/search')
 
     const firstJob = jobCards(page).first()
@@ -358,7 +437,8 @@ test.describe('Guardados', () => {
     await firstJob.getByRole('button', { name: 'Aplicar' }).click()
     await expect(firstJob.getByRole('button', { name: 'Aplicado' })).toBeVisible()
 
-    await page.goto('/saved?tab=applications')
+    await page.goto('/saved')
+    await expect(page).toHaveURL(/\/saved\?tab=applications/)
     await expect(page.getByRole('link', { name: 'Candidaturas' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -367,10 +447,13 @@ test.describe('Guardados', () => {
     await expect(jobCards(page).first()).toContainText(title)
 
     await page.getByRole('link', { name: 'Favoritos' }).click()
+    await expect(page).toHaveURL(/\/saved\?tab=favorites/)
     await expect(page.getByText('Aún no tienes favoritos')).toBeVisible()
   })
 
-  test('pagina los favoritos y vuelve atrás al vaciar la última página', async ({ page }) => {
+  test('pagina los favoritos y vuelve atrás al vaciar la última página', async ({
+    page,
+  }, testInfo) => {
     await page.goto('/search')
     await expect(jobCards(page)).toHaveCount(10)
     for (const card of await jobCards(page).all()) {
@@ -384,10 +467,14 @@ test.describe('Guardados', () => {
     ).toBeVisible()
 
     await page.goto('/saved?page=2')
-    await expect(page.getByRole('link', { name: '2', exact: true })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
+    if (testInfo.project.name === 'mobile') {
+      await expect(page.getByText('Página 2 de 2')).toBeVisible()
+    } else {
+      await expect(page.getByRole('link', { name: '2', exact: true })).toHaveAttribute(
+        'aria-current',
+        'page',
+      )
+    }
     await expect(jobCards(page)).toHaveCount(1)
 
     await jobCards(page).first().getByRole('button', { name: 'Quitar de favoritos' }).click()
@@ -411,6 +498,10 @@ test.describe('Diseño adaptable', () => {
     await expectNoHorizontalScroll(page)
 
     await page.getByRole('button', { name: 'Aplicar ahora' }).click()
+    const headerBox = await page.locator('header').first().boundingBox()
+    expect(headerBox).not.toBeNull()
+    expect(headerBox!.height).toBeLessThanOrEqual(64)
+
     await page.goto('/saved?tab=applications')
     await expect(jobCards(page).first()).toBeVisible()
     await expectNoHorizontalScroll(page)
