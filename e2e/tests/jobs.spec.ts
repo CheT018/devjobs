@@ -307,6 +307,20 @@ test.describe('Detalle y candidatura', () => {
 
     await expect(page.getByRole('heading', { name: 'Oferta no encontrada' })).toBeVisible()
   })
+
+  test('muestra opción de reintentar y enlace a empleos si falla la carga del detalle', async ({
+    page,
+  }) => {
+    await page.route('**/api/jobs/job-error', (route) => route.abort())
+    await page.goto('/job/job-error')
+
+    await expect(page.getByRole('alert')).toContainText('No se ha podido cargar la oferta')
+    await expect(page.getByRole('button', { name: 'Reintentar' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Ver todos los empleos' })).toHaveAttribute(
+      'href',
+      '/search',
+    )
+  })
 })
 
 test.describe('Guardados', () => {
@@ -448,6 +462,21 @@ test.describe('Navegación', () => {
 
     await page.getByRole('link', { name: 'Volver al inicio' }).click()
     await expect(page).toHaveURL(/\/$/)
+  })
+
+  test('permite volver al listado sin filtros pulsando Empleos en la cabecera', async ({
+    page,
+  }) => {
+    await page.goto('/search?technology=react')
+    await expect(page.getByRole('combobox', { name: 'Tecnología' })).toHaveValue('react')
+
+    await page
+      .getByRole('navigation', { name: 'Principal' })
+      .getByRole('link', { name: 'Empleos' })
+      .click()
+
+    await expect(page).toHaveURL(/\/search$/)
+    await expect(page.getByRole('combobox', { name: 'Tecnología' })).toHaveValue('')
   })
 
   test('al volver de una oferta, el listado aparece sin volver a pedirlo', async ({ page }) => {

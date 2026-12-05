@@ -18,6 +18,7 @@
 }
 
 .applied {
+  composes: base from '../styles/button.module.css';
   background-color: var(--success);
   color: var(--on-accent);
   font-weight: 600;

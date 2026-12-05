@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import {
+  formatTechnologyLabel,
   LEVEL_OPTIONS,
   LOCATION_OPTIONS,
   MODALITY_OPTIONS,
@@ -106,7 +107,7 @@ export function SearchFormSection({
 
   return (
     <section className={styles.section}>
-      <h1 className={styles.title}>Encuentra tu próximo trabajo</h1>
+      <h1 className={styles.title}>Explorar empleos</h1>
       <p className={styles.lead}>
         Escribe cualquier tecnología, puesto o empresa en el buscador o combina los filtros.
       </p>
@@ -135,7 +136,7 @@ export function SearchFormSection({
             type="search"
             name="text"
             aria-label="Buscar empleos"
-            placeholder="Buscar trabajos, empresas o habilidades"
+            placeholder="Buscar empleos por título, tecnología o empresa"
             value={inputText}
             onChange={(event) => change(event.target.value)}
           />
@@ -178,7 +179,9 @@ export function SearchFormSection({
             onChange={handleFilterChange('technology')}
           >
             <option value="">Tecnología</option>
-            {hasCustomTechnology && <option value={filters.technology}>{filters.technology}</option>}
+            {hasCustomTechnology && (
+              <option value={filters.technology}>{formatTechnologyLabel(filters.technology)}</option>
+            )}
             {TECHNOLOGY_OPTIONS.map(({ value, label }) => (
               <option key={value} value={value}>
                 {label}

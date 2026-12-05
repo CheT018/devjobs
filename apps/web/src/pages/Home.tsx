@@ -10,6 +10,7 @@ import {
 import { useAsync } from '../hooks/useAsync'
 import { preloadDetailPage } from './preload'
 import { searchJobs } from '../services/jobs'
+import buttonStyles from '../styles/button.module.css'
 import searchInput from '../styles/searchInput.module.css'
 import styles from './Home.module.css'
 
@@ -27,7 +28,12 @@ const QUICK_ACCESS = [
 
 export default function HomePage() {
   const navigate = useNavigate()
-  const { data: preview, loading: previewLoading } = useAsync(PREVIEW_QUERY, searchJobs)
+  const {
+    data: preview,
+    loading: previewLoading,
+    error: previewError,
+    retry: retryPreview,
+  } = useAsync(PREVIEW_QUERY, searchJobs)
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -196,6 +202,18 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
+        ) : previewError ? (
+          <div className={styles.catalogFallback} role="alert">
+            <p>No se ha podido cargar la muestra del catálogo.</p>
+            <div className={styles.catalogFallbackActions}>
+              <button type="button" className={buttonStyles.secondary} onClick={retryPreview}>
+                Reintentar
+              </button>
+              <Link to="/search" className={styles.catalogFallbackLink}>
+                Ir al buscador
+              </Link>
+            </div>
+          </div>
         ) : (
           <div className={styles.catalogFallback}>
             <p>Consulta el catálogo completo con filtros combinables.</p>

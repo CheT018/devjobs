@@ -38,6 +38,7 @@ export function ApplyButton({ jobId, label = 'Aplicar', className = '' }: ApplyB
   // Ya aplicado, el nombre accesible es fijo y no depende del hover.
   return (
     <button
+      type="button"
       className={`${hasApplied ? styles.applied : styles.apply} ${className}`}
       data-just-applied={justApplied || undefined}
       onClick={handleClick}

@@ -24,20 +24,19 @@
   }
 }
 
-/* Grano de vidrio esmerilado: el ruido es una máscara, así toma el color de --header-texture en cada tema */
-.header::before {
+/* La sombra vive en un pseudoelemento y solo anima opacity para mantenerse en la GPU */
+.header::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-color: var(--header-texture);
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  box-shadow: 0 2px 10px var(--shadow);
+  opacity: 0;
 }
 
-/* La sombra aparece en los primeros píxeles de scroll; sin soporte, la cabecera se queda sin ella */
 @supports (animation-timeline: scroll()) {
-  .header {
+  .header::after {
     animation: raise linear both;
     animation-timeline: scroll();
     animation-range: 0 4rem;
@@ -46,14 +45,19 @@
 
 @keyframes raise {
   to {
-    box-shadow: 0 2px 10px var(--shadow);
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .header {
+  .header::after {
     animation: none;
     box-shadow: 0 1px 4px var(--shadow);
+    opacity: 1;
+  }
+
+  .nav a {
+    transition: none;
   }
 }
 
@@ -150,7 +154,12 @@
     &.active {
       color: var(--accent-text);
       background-color: var(--accent-soft);
-      pointer-events: none;
+
+      &:hover,
+      &:focus-visible {
+        color: var(--accent-text);
+        background-color: var(--accent-soft-hover);
+      }
     }
   }
 }
@@ -173,15 +182,7 @@
 }
 
 .themeToggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  padding: 0.5rem;
-  border-radius: 0.5rem;
-  background: transparent;
-  box-shadow: none;
+  composes: icon from '../styles/button.module.css';
   color: var(--text-secondary);
 
   svg {

@@ -5,9 +5,14 @@ import styles from './FavoriteButton.module.css'
 interface FavoriteButtonProps {
   jobId: string
   showLabel?: boolean
+  compactOnMobile?: boolean
 }
 
-export function FavoriteButton({ jobId, showLabel = false }: FavoriteButtonProps) {
+export function FavoriteButton({
+  jobId,
+  showLabel = false,
+  compactOnMobile = false,
+}: FavoriteButtonProps) {
   const isFavorite = useFavoritesStore((state) => state.favorites.includes(jobId))
   const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite)
   const showToast = useToastStore((state) => state.show)
@@ -30,13 +35,20 @@ export function FavoriteButton({ jobId, showLabel = false }: FavoriteButtonProps
     }
   }
 
+  const className = showLabel
+    ? compactOnMobile
+      ? `${styles.favorite} ${styles.withLabel} ${styles.compactOnMobile}`
+      : `${styles.favorite} ${styles.withLabel}`
+    : styles.favorite
+
   return (
     <button
+      type="button"
       onClick={handleClick}
-      className={showLabel ? `${styles.favorite} ${styles.withLabel}` : styles.favorite}
-      aria-label={showLabel ? undefined : label}
+      className={className}
+      aria-label={showLabel && !compactOnMobile ? undefined : label}
       aria-pressed={isFavorite}
-      title={showLabel ? undefined : label}
+      title={showLabel && !compactOnMobile ? undefined : label}
     >
       <svg
         aria-hidden="true"
@@ -49,7 +61,7 @@ export function FavoriteButton({ jobId, showLabel = false }: FavoriteButtonProps
       >
         <path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" />
       </svg>
-      {showLabel && label}
+      {showLabel && <span className={styles.label}>{label}</span>}
     </button>
   )
 }

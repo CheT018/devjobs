@@ -9,7 +9,13 @@ function ThemeToggle() {
   const label = theme === 'light' ? 'Activar tema oscuro' : 'Activar tema claro'
 
   return (
-    <button className={styles.themeToggle} onClick={toggleTheme} aria-label={label} title={label}>
+    <button
+      type="button"
+      className={styles.themeToggle}
+      onClick={toggleTheme}
+      aria-label={label}
+      title={label}
+    >
       <svg
         aria-hidden="true"
         fill="none"
@@ -33,9 +39,9 @@ function ThemeToggle() {
 }
 
 export function Header() {
-  const favoritesCount = useFavoritesStore((state) => state.favorites.length)
-  const applicationsCount = useApplicationsStore((state) => state.appliedJobIds.length)
-  const savedCount = favoritesCount + applicationsCount
+  const favorites = useFavoritesStore((state) => state.favorites)
+  const appliedJobIds = useApplicationsStore((state) => state.appliedJobIds)
+  const savedCount = new Set([...favorites, ...appliedJobIds]).size
 
   return (
     <header className={styles.header}>

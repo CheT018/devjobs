@@ -165,7 +165,9 @@ describe('SearchFormSection', () => {
       />,
     )
 
-    expect(screen.getByRole('combobox', { name: 'Tecnología' })).toHaveValue('rust')
+    const techSelect = screen.getByRole('combobox', { name: 'Tecnología' })
+    expect(techSelect).toHaveValue('rust')
+    expect(screen.getByRole('option', { name: 'Rust' })).toBeInTheDocument()
     expect(screen.getByRole('combobox', { name: 'Ubicación' })).toHaveValue('Sevilla')
   })
 

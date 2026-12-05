@@ -8,6 +8,7 @@ import { FavoriteButton } from '../components/FavoriteButton'
 import { JobTags } from '../components/JobTags'
 import skeleton from '../components/Skeleton.module.css'
 import { useJob } from '../hooks/useJob'
+import buttonStyles from '../styles/button.module.css'
 import styles from './Detail.module.css'
 
 function JobSection({ title, content }: { title: string; content?: string }) {
@@ -68,9 +69,9 @@ function JobDetail({ job }: { job: Job }) {
           <JobTags data={job.data} />
         </header>
 
-        <aside className={styles.aside} aria-label="Acciones de la oferta">
+        <aside className={styles.aside} data-sticky-actions="" aria-label="Acciones de la oferta">
           <ApplyButton jobId={job.id} label="Aplicar ahora" className={styles.applyButton} />
-          <FavoriteButton jobId={job.id} showLabel />
+          <FavoriteButton jobId={job.id} showLabel compactOnMobile />
         </aside>
 
         <div className={styles.body}>
@@ -162,7 +163,14 @@ export default function DetailPage() {
         <title>Error - DevJobs</title>
         <div className={styles.error} role="alert">
           <h1 className={styles.errorTitle}>No se ha podido cargar la oferta</h1>
-          <button onClick={retry}>Reintentar</button>
+          <div className={styles.errorActions}>
+            <button type="button" className={buttonStyles.secondary} onClick={retry}>
+              Reintentar
+            </button>
+            <Link to="/search" className={styles.errorButton}>
+              Ver todos los empleos
+            </Link>
+          </div>
         </div>
       </main>
     )
