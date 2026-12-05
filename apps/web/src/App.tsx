@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { PageLoader } from './components/PageLoader'
+import { ScrollToTop } from './components/ScrollToTop'
 import { UndoToast } from './components/UndoToast'
 import { importDetailPage } from './pages/preload'
 
@@ -15,6 +16,8 @@ const NotFoundPage = lazy(() => import('./pages/NotFound'))
 export default function App() {
   return (
     <>
+      <ScrollToTop />
+
       <a href="#main-content" className="skip-link">
         Saltar al contenido principal
       </a>

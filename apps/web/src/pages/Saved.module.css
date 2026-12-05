@@ -15,7 +15,7 @@
 
 .note {
   margin-top: 0.375rem;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   color: var(--text-muted);
 }
 
@@ -36,6 +36,7 @@
     margin-bottom: -1px;
     border-bottom: 2px solid transparent;
     color: var(--text-secondary);
+    font-size: 0.875rem;
     font-weight: 500;
     text-decoration: none;
     transition: color 0.2s;
@@ -78,21 +79,6 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-}
-
-.message {
-  padding-block: 1.5rem;
-  text-align: center;
-  color: var(--text-secondary);
-  text-wrap: balance;
-
-  p {
-    margin-bottom: 1rem;
-  }
-}
-
-.link {
-  composes: action from '../styles/link.module.css';
 }
 
 .resultsFrame {

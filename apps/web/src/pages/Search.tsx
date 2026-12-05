@@ -1,9 +1,18 @@
 import { Link, useSearchParams } from 'react-router'
-import { JobListings } from '../components/JobListings'
+import { CopyLinkButton } from '../components/CopyLinkButton'
+import { JobListings, type RelaxableCriterion } from '../components/JobListings'
 import { JobListingsSkeleton } from '../components/JobListingsSkeleton'
 import { Pagination } from '../components/Pagination'
 import { SearchFormSection } from '../components/SearchFormSection'
-import { RESULTS_PER_PAGE } from '../constants/filters'
+import { StatusState } from '../components/StatusState'
+import statusStyles from '../components/StatusState.module.css'
+import {
+  formatTechnologyLabel,
+  getLabel,
+  LEVEL_OPTIONS,
+  MODALITY_OPTIONS,
+  RESULTS_PER_PAGE,
+} from '../constants/filters'
 import { useJobSearch } from '../hooks/useJobSearch'
 import buttonStyles from '../styles/button.module.css'
 import styles from './Search.module.css'
@@ -33,15 +42,70 @@ export default function SearchPage() {
     failed,
     retry,
     setText,
-    setFilters,
+    setFilter,
     clearAll,
   } = useJobSearch()
 
   const isFirstLoad = loading && jobs.length === 0
 
+  const criteriaLabels = [
+    text ? `«${text}»` : '',
+    filters.technology ? formatTechnologyLabel(filters.technology) : '',
+    filters.location,
+    filters.modality ? getLabel(MODALITY_OPTIONS, filters.modality) : '',
+    filters.level ? getLabel(LEVEL_OPTIONS, filters.level) : '',
+  ].filter(Boolean)
+
+  const pageSuffix = currentPage > 1 ? `, Página ${currentPage}` : ''
   const title = loading
     ? 'Cargando... - DevJobs'
-    : `Resultados: ${total}, Página ${currentPage} - DevJobs`
+    : criteriaLabels.length > 0
+      ? `${criteriaLabels.join(' · ')} (${total})${pageSuffix} - DevJobs`
+      : `Empleos (${total})${pageSuffix} - DevJobs`
+
+  const activeCriteria: RelaxableCriterion[] = []
+  if (text) activeCriteria.push({ key: 'text', label: `«${text}»`, onRemove: () => setText('') })
+  if (filters.technology) {
+    activeCriteria.push({
+      key: 'technology',
+      label: formatTechnologyLabel(filters.technology),
+      onRemove: () => setFilter('technology', ''),
+    })
+  }
+  if (filters.location) {
+    activeCriteria.push({
+      key: 'location',
+      label: filters.location,
+      onRemove: () => setFilter('location', ''),
+    })
+  }
+  if (filters.modality) {
+    activeCriteria.push({
+      key: 'modality',
+      label: getLabel(MODALITY_OPTIONS, filters.modality),
+      onRemove: () => setFilter('modality', ''),
+    })
+  }
+  if (filters.level) {
+    activeCriteria.push({
+      key: 'level',
+      label: getLabel(LEVEL_OPTIONS, filters.level),
+      onRemove: () => setFilter('level', ''),
+    })
+  }
+
+  const hasOnlyText = Boolean(
+    text && !filters.technology && !filters.location && !filters.modality && !filters.level,
+  )
+  const clearLabel = hasOnlyText ? 'Limpiar búsqueda' : 'Limpiar todo'
+  const isRemoteCityConflict = Boolean(
+    filters.modality === 'remote' &&
+      filters.location &&
+      filters.location.trim().toLowerCase() !== 'remoto',
+  )
+  const emptyDescription = isRemoteCityConflict
+    ? 'Las ofertas remotas del catálogo no están asociadas a una ciudad fija. Quita «Ubicación» o «Modalidad: Remoto» para ver resultados.'
+    : undefined
 
   const lastValidPageUrl = (() => {
     const params = new URLSearchParams(searchParams)
@@ -63,47 +127,59 @@ export default function SearchPage() {
         text={text}
         filters={filters}
         onTextChange={setText}
-        onFiltersChange={setFilters}
+        onFilterChange={setFilter}
         onReset={clearAll}
       />
 
-      <section className={styles.section}>
+      <section id="search-results" className={styles.section}>
         <header className={styles.resultsHeader}>
-          <h2 className={styles.heading}>Resultados de búsqueda</h2>
+          <div className={styles.resultsMeta}>
+            <h2 className={styles.heading}>Resultados de búsqueda</h2>
 
-          {!failed && !isFirstLoad && !isPageOutOfRange && (
-            <p className={styles.summary} aria-live="polite" aria-atomic="true">
-              {formatResultsSummary(total, currentPage, jobs.length)}
-            </p>
-          )}
+            {!failed && !isFirstLoad && !isPageOutOfRange && (
+              <p className={styles.summary} aria-live="polite" aria-atomic="true">
+                {formatResultsSummary(total, currentPage, jobs.length)}
+              </p>
+            )}
+          </div>
+
+          <CopyLinkButton compactOnMobile />
         </header>
 
         {failed ? (
-          <div className={styles.message} role="alert">
-            <p>No se han podido cargar los empleos. Inténtalo de nuevo.</p>
-            <button type="button" className={buttonStyles.secondary} onClick={retry}>
-              Reintentar
-            </button>
-          </div>
+          <StatusState
+            role="alert"
+            description="No se han podido cargar los empleos. Inténtalo de nuevo."
+            actions={
+              <button type="button" className={buttonStyles.secondary} onClick={retry}>
+                Reintentar
+              </button>
+            }
+          />
         ) : isFirstLoad ? (
           <div className={styles.results}>
             <JobListingsSkeleton count={RESULTS_PER_PAGE} label="Buscando empleos..." />
           </div>
         ) : isPageOutOfRange ? (
-          <div className={styles.message}>
-            <p>
-              La página {currentPage} está fuera de rango (hay {totalPages}{' '}
-              {totalPages === 1 ? 'página' : 'páginas'}).
-            </p>
-            <Link to={lastValidPageUrl} className={styles.recoveryLink}>
-              Ir a la página {totalPages}
-            </Link>
-          </div>
+          <StatusState
+            description={`La página ${currentPage} está fuera de rango (hay ${totalPages} ${totalPages === 1 ? 'página' : 'páginas'}).`}
+            actions={
+              <Link to={lastValidPageUrl} className={statusStyles.tonalLink}>
+                Ir a la página {totalPages}
+              </Link>
+            }
+          />
         ) : (
           <div className={styles.resultsFrame}>
             {loading && <div className={styles.progressBar} aria-hidden="true" />}
             <div className={loading ? styles.resultsLoading : styles.results} aria-busy={loading}>
-              <JobListings jobs={jobs} onClearFilters={hasActiveSearch ? clearAll : undefined} />
+              <JobListings
+                jobs={jobs}
+                activeCriteria={activeCriteria.length > 1 ? activeCriteria : []}
+                emptyDescription={emptyDescription}
+                clearLabel={clearLabel}
+                onClearFilters={hasActiveSearch ? clearAll : undefined}
+              />
             </div>
           </div>
         )}

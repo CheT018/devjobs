@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { preloadDetailPage } from '../pages/preload'
 import { useApplicationsStore } from '../store/applicationsStore'
 import { useFavoritesStore } from '../store/favoritesStore'
+import { useToastStore } from '../store/toastStore'
 import { JobCard } from './JobCard'
 
 vi.mock('../pages/preload', () => ({ preloadDetailPage: vi.fn() }))
@@ -19,10 +20,10 @@ const JOB: JobSummary = {
   data: { technology: ['react', 'typescript'], modality: 'remote', level: 'junior' },
 }
 
-function renderCard() {
+function renderCard(job: JobSummary = JOB, initialEntry = '/') {
   render(
-    <MemoryRouter>
-      <JobCard job={JOB} />
+    <MemoryRouter initialEntries={[initialEntry]}>
+      <JobCard job={job} />
     </MemoryRouter>,
   )
   return userEvent.setup()
@@ -32,6 +33,7 @@ describe('JobCard', () => {
   beforeEach(() => {
     useFavoritesStore.setState({ favorites: [] })
     useApplicationsStore.setState({ appliedJobIds: [] })
+    useToastStore.setState({ toast: null })
     vi.mocked(preloadDetailPage).mockClear()
   })
 
@@ -51,7 +53,33 @@ describe('JobCard', () => {
     )
   })
 
-  test('marca y desmarca la oferta como favorita y lo guarda en el navegador', async () => {
+  test('en /search las etiquetas combinan o alternan criterios y marcan los activos', () => {
+    renderCard(JOB, '/search?modality=remote&page=2')
+
+    const remoteLink = screen.getByRole('link', { name: 'Remoto' })
+    expect(remoteLink).toHaveAttribute('data-active', 'true')
+    expect(remoteLink).toHaveAttribute('href', '/search')
+
+    const reactLink = screen.getByRole('link', { name: 'React' })
+    expect(reactLink).not.toHaveAttribute('data-active')
+    expect(reactLink).toHaveAttribute('href', '/search?modality=remote&technology=react')
+  })
+
+  test('limita las tecnologías visibles a 4 y muestra el contador +N', () => {
+    renderCard({
+      ...JOB,
+      data: {
+        ...JOB.data,
+        technology: ['react', 'typescript', 'node', 'postgresql', 'docker', 'aws'],
+      },
+    })
+
+    expect(screen.getByRole('link', { name: 'PostgreSQL' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Docker' })).not.toBeInTheDocument()
+    expect(screen.getByText('+2')).toBeInTheDocument()
+  })
+
+  test('marca y desmarca la oferta como favorita emitiendo confirmación en ambos casos', async () => {
     const user = renderCard()
 
     await user.click(screen.getByRole('button', { name: 'Agregar a favoritos' }))
@@ -59,6 +87,7 @@ describe('JobCard', () => {
     const remove = screen.getByRole('button', { name: 'Quitar de favoritos' })
     expect(remove).toHaveAttribute('aria-pressed', 'true')
     expect(localStorage.getItem('devjobs-favorites')).toContain('job-1')
+    expect(useToastStore.getState().toast?.message).toBe('Oferta guardada en favoritos.')
 
     await user.click(remove)
 
@@ -67,14 +96,18 @@ describe('JobCard', () => {
       'false',
     )
     expect(useFavoritesStore.getState().favorites).toEqual([])
+    expect(useToastStore.getState().toast?.message).toBe('Oferta quitada de favoritos.')
   })
 
-  test('al aplicar, la candidatura no se duplica y se puede retirar', async () => {
+  test('al aplicar, muestra estado y retirada sin depender de hover y permite retirar', async () => {
     const user = renderCard()
 
     await user.click(screen.getByRole('button', { name: 'Aplicar' }))
 
     const applied = screen.getByRole('button', { name: /Aplicado/ })
+    expect(applied).toHaveTextContent('Aplicado')
+    expect(applied).toHaveTextContent('Retirar')
+
     useApplicationsStore.getState().apply('job-1')
     expect(useApplicationsStore.getState().appliedJobIds).toEqual(['job-1'])
 
@@ -84,15 +117,15 @@ describe('JobCard', () => {
     expect(useApplicationsStore.getState().appliedJobIds).toEqual([])
   })
 
-  test('precarga la página de detalle al pasar el ratón o al enfocar un enlace', async () => {
+  test('precarga la página de detalle al pasar el ratón o al enfocar el título', async () => {
     const user = renderCard()
 
-    await user.hover(screen.getByRole('link', { name: 'Ver detalles' }))
+    const titleLink = screen.getByRole('link', { name: JOB.title })
+    await user.hover(titleLink)
     expect(preloadDetailPage).toHaveBeenCalledTimes(1)
 
     await user.tab()
-    expect(screen.getByRole('link', { name: JOB.title })).toHaveFocus()
+    expect(titleLink).toHaveFocus()
     expect(preloadDetailPage).toHaveBeenCalledTimes(2)
-    expect(screen.getByRole('link', { name: 'Ver detalles' })).toHaveAttribute('tabindex', '-1')
   })
 })

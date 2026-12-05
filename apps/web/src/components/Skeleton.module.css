@@ -85,30 +85,24 @@
   margin-top: 1.25rem;
 }
 
-.cardLink {
-  composes: block;
-  width: 5.5rem;
-  margin-right: auto;
-
-  @media (min-width: 640px) {
-    margin: 0.25rem auto;
-  }
-}
-
 .cardButton {
   composes: block;
-  width: 6.5rem;
-  height: 2.5rem;
+  flex: 1 1 auto;
+  height: 2.75rem;
   border-radius: 0.5rem;
+
+  @media (min-width: 640px) {
+    flex: 0 0 auto;
+    width: 6.25rem;
+  }
 }
 
 .cardIconButton {
-  composes: cardButton;
+  composes: block;
+  flex: 0 0 auto;
   width: 2.75rem;
-
-  @media (min-width: 640px) {
-    width: auto;
-  }
+  height: 2.75rem;
+  border-radius: 0.5rem;
 }
 
 .card:nth-child(3n + 2) {

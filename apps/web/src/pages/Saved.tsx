@@ -4,6 +4,8 @@ import { JobListings } from '../components/JobListings'
 import { JobListingsSkeleton } from '../components/JobListingsSkeleton'
 import { Pagination } from '../components/Pagination'
 import skeleton from '../components/Skeleton.module.css'
+import { StatusState } from '../components/StatusState'
+import statusStyles from '../components/StatusState.module.css'
 import { useSavedJobs, type SavedTab } from '../hooks/useSavedJobs'
 import { useApplicationsStore } from '../store/applicationsStore'
 import { useFavoritesStore } from '../store/favoritesStore'
@@ -89,7 +91,7 @@ export default function SavedPage() {
         {TABS.map(({ value, label }) => (
           <Link
             key={value}
-            to={value === 'favorites' ? '/saved' : `/saved?tab=${value}`}
+            to={`/saved?tab=${value}`}
             aria-current={value === tab ? 'page' : undefined}
           >
             {label}
@@ -101,19 +103,24 @@ export default function SavedPage() {
       <h2 className={skeleton.visuallyHidden}>{activeTab.label}</h2>
 
       {failed ? (
-        <div className={styles.message} role="alert">
-          <p>No se han podido cargar las ofertas. Inténtalo de nuevo.</p>
-          <button type="button" className={buttonStyles.secondary} onClick={retry}>
-            Reintentar
-          </button>
-        </div>
+        <StatusState
+          role="alert"
+          description="No se han podido cargar las ofertas. Inténtalo de nuevo."
+          actions={
+            <button type="button" className={buttonStyles.secondary} onClick={retry}>
+              Reintentar
+            </button>
+          }
+        />
       ) : isEmpty ? (
-        <div className={styles.message}>
-          <p>{activeTab.empty}</p>
-          <Link ref={emptyLinkRef} to="/search" className={styles.link}>
-            Buscar empleos
-          </Link>
-        </div>
+        <StatusState
+          description={activeTab.empty}
+          actions={
+            <Link ref={emptyLinkRef} to="/search" className={statusStyles.tonalLink}>
+              Buscar empleos
+            </Link>
+          }
+        />
       ) : jobs.length === 0 ? (
         <JobListingsSkeleton count={pageSize} label="Cargando ofertas guardadas..." />
       ) : (

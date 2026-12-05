@@ -1,4 +1,5 @@
 import type { JobSummary, Paginated } from '@devjobs/shared'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { RESULTS_PER_PAGE } from '../constants/filters'
 import { searchJobs } from '../services/jobs'
@@ -17,8 +18,34 @@ function loadSavedJobs(query: string, signal: AbortSignal) {
 }
 
 export function useSavedJobs() {
-  const [searchParams] = useSearchParams()
-  const tab: SavedTab = searchParams.get('tab') === 'applications' ? 'applications' : 'favorites'
+  const [searchParams, setSearchParams] = useSearchParams()
+  const explicitTab = searchParams.get('tab')
+
+  // Si el usuario entra a /saved sin pestaña y solo tiene candidaturas, abrimos esa pestaña
+  const [autoOpenApplications] = useState(
+    () =>
+      explicitTab === null &&
+      useFavoritesStore.getState().favorites.length === 0 &&
+      useApplicationsStore.getState().appliedJobIds.length > 0,
+  )
+
+  useEffect(() => {
+    if (explicitTab === null && autoOpenApplications) {
+      setSearchParams(
+        (previous) => {
+          const next = new URLSearchParams(previous)
+          next.set('tab', 'applications')
+          return next
+        },
+        { replace: true },
+      )
+    }
+  }, [explicitTab, autoOpenApplications, setSearchParams])
+
+  const tab: SavedTab =
+    explicitTab === 'applications' || (explicitTab === null && autoOpenApplications)
+      ? 'applications'
+      : 'favorites'
 
   // Solo se escucha la lista de la pestaña abierta: aplicar a una oferta desde Favoritos no
   // cambia lo que se ve y no debe volver a pintar toda la página

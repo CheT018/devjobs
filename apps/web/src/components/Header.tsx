@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useLocation } from 'react-router'
 import { useTheme } from '../hooks/useTheme'
 import { useApplicationsStore } from '../store/applicationsStore'
 import { useFavoritesStore } from '../store/favoritesStore'
@@ -38,10 +38,24 @@ function ThemeToggle() {
   )
 }
 
+function getDetailParentSection(pathname: string, state: unknown): 'search' | 'saved' | null {
+  if (!pathname.startsWith('/job/')) return null
+  if (typeof state === 'object' && state !== null && 'from' in state) {
+    const from = (state as { from?: unknown }).from
+    if (typeof from === 'string') {
+      if (from.startsWith('/saved')) return 'saved'
+      if (from === '/') return null
+    }
+  }
+  return 'search'
+}
+
 export function Header() {
+  const location = useLocation()
   const favorites = useFavoritesStore((state) => state.favorites)
   const appliedJobIds = useApplicationsStore((state) => state.appliedJobIds)
   const savedCount = new Set([...favorites, ...appliedJobIds]).size
+  const detailParent = getDetailParentSection(location.pathname, location.state)
 
   return (
     <header className={styles.header}>
@@ -66,13 +80,17 @@ export function Header() {
           <nav className={styles.nav} aria-label="Principal">
             <NavLink
               to="/search"
-              className={({ isActive }) => (isActive ? styles.active : undefined)}
+              className={({ isActive }) =>
+                isActive || detailParent === 'search' ? styles.active : undefined
+              }
             >
               Empleos
             </NavLink>
             <NavLink
               to="/saved"
-              className={({ isActive }) => (isActive ? styles.active : undefined)}
+              className={({ isActive }) =>
+                isActive || detailParent === 'saved' ? styles.active : undefined
+              }
             >
               Guardados
               {savedCount > 0 && <span className={styles.count}>{savedCount}</span>}

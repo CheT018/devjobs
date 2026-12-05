@@ -84,22 +84,28 @@ export function Pagination({ currentPage, totalPages }: PaginationProps) {
         </Link>
       )}
 
-      {items.map((page, index) =>
-        page === null ? (
-          <span key={`ellipsis-${index}`} className={styles.ellipsis} aria-hidden="true">
-            …
-          </span>
-        ) : (
-          <Link
-            key={page}
-            to={buildPageUrl(page)}
-            className={page === currentPage ? styles.isActive : undefined}
-            aria-current={page === currentPage ? 'page' : undefined}
-          >
-            {page}
-          </Link>
-        ),
-      )}
+      <span className={styles.mobileStatus} aria-current="page">
+        Página {currentPage} de {totalPages}
+      </span>
+
+      <div className={styles.pages}>
+        {items.map((page, index) =>
+          page === null ? (
+            <span key={`ellipsis-${index}`} className={styles.ellipsis} aria-hidden="true">
+              …
+            </span>
+          ) : (
+            <Link
+              key={page}
+              to={buildPageUrl(page)}
+              className={page === currentPage ? styles.isActive : undefined}
+              aria-current={page === currentPage ? 'page' : undefined}
+            >
+              {page}
+            </Link>
+          ),
+        )}
+      </div>
 
       {isLastPage ? (
         <span

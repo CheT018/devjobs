@@ -4,6 +4,13 @@ import styles from './UndoToast.module.css'
 
 const TOAST_DURATION_MS = 6000
 
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  if (target.isContentEditable) return true
+  const tag = target.tagName
+  return tag === 'INPUT' || tag === 'TEXTAREA'
+}
+
 export function UndoToast() {
   const toast = useToastStore((state) => state.toast)
   const dismiss = useToastStore((state) => state.dismiss)
@@ -19,7 +26,23 @@ export function UndoToast() {
     if (!toast) return
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') dismiss()
+      if (event.key === 'Escape') {
+        dismiss()
+        return
+      }
+
+      if (
+        toast.onUndo &&
+        (event.ctrlKey || event.metaKey) &&
+        !event.shiftKey &&
+        !event.altKey &&
+        event.key.toLowerCase() === 'z' &&
+        !isEditableElement(event.target)
+      ) {
+        event.preventDefault()
+        toast.onUndo()
+        dismiss()
+      }
     }
     window.addEventListener('keydown', onKeyDown)
 
@@ -56,8 +79,16 @@ export function UndoToast() {
 
           <div className={styles.actions}>
             {toast.onUndo && (
-              <button type="button" className={styles.undo} onClick={handleUndo}>
-                {toast.undoLabel ?? 'Deshacer'}
+              <button
+                type="button"
+                className={styles.undo}
+                onClick={handleUndo}
+                aria-keyshortcuts="Control+Z Meta+Z"
+              >
+                <span>{toast.undoLabel ?? 'Deshacer'}</span>
+                <kbd className={styles.shortcut} aria-hidden="true">
+                  Ctrl+Z
+                </kbd>
               </button>
             )}
             <button

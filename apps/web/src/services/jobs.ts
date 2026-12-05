@@ -1,4 +1,4 @@
-import type { ApiErrorBody, Job, JobSummary, Paginated } from '@devjobs/shared'
+import type { ApiErrorBody, Job, JobLevel, JobModality, JobSummary, Paginated } from '@devjobs/shared'
 
 const API_URL = (import.meta.env.VITE_API_URL ?? '/api').replace(/\/+$/, '')
 
@@ -29,4 +29,38 @@ export function searchJobs(query: string, signal?: AbortSignal): Promise<Paginat
 
 export function getJob(id: string, signal?: AbortSignal): Promise<Job> {
   return request(`/jobs/${encodeURIComponent(id)}`, signal)
+}
+
+export interface CatalogSnapshot {
+  jobs: JobSummary[]
+  total: number
+  byModality: Record<JobModality, number>
+  byLevel: Record<JobLevel, number>
+}
+
+export async function getCatalogSnapshot(signal?: AbortSignal): Promise<CatalogSnapshot> {
+  const [preview, remote, hybrid, onsite, junior, mid, senior] = await Promise.all([
+    searchJobs('limit=4&offset=0', signal),
+    searchJobs('modality=remote&limit=1', signal),
+    searchJobs('modality=hybrid&limit=1', signal),
+    searchJobs('modality=onsite&limit=1', signal),
+    searchJobs('level=junior&limit=1', signal),
+    searchJobs('level=mid&limit=1', signal),
+    searchJobs('level=senior&limit=1', signal),
+  ])
+
+  return {
+    jobs: preview.data,
+    total: preview.total,
+    byModality: {
+      remote: remote.total,
+      hybrid: hybrid.total,
+      onsite: onsite.total,
+    },
+    byLevel: {
+      junior: junior.total,
+      mid: mid.total,
+      senior: senior.total,
+    },
+  }
 }

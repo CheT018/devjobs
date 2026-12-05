@@ -50,6 +50,25 @@ describe('UndoToast', () => {
     expect(screen.queryByText('Oferta quitada de favoritos.')).not.toBeInTheDocument()
   })
 
+  test('permite deshacer con Ctrl+Z mientras el aviso está visible', async () => {
+    const user = userEvent.setup()
+    const onUndo = vi.fn()
+    render(<UndoToast />)
+
+    act(() => {
+      useToastStore.getState().show({
+        message: 'Candidatura retirada.',
+        undoLabel: 'Deshacer',
+        onUndo,
+      })
+    })
+
+    await user.keyboard('{Control>}z{/Control}')
+
+    expect(onUndo).toHaveBeenCalledOnce()
+    expect(screen.queryByText('Candidatura retirada.')).not.toBeInTheDocument()
+  })
+
   test('pausa el cierre automático mientras el usuario pasa el puntero por encima', () => {
     vi.useFakeTimers()
     try {

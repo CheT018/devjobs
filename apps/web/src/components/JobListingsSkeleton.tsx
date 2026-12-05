@@ -25,7 +25,6 @@ export function JobListingsSkeleton({ count, label }: { count: number; label: st
           </div>
 
           <div className={cardStyles.actions}>
-            <span className={styles.cardLink} />
             <span className={styles.cardButton} />
             <span className={styles.cardIconButton} />
           </div>

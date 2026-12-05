@@ -45,7 +45,7 @@ export function useJobSearch() {
   )
   const isPageOutOfRange = !loading && total > 0 && currentPage > totalPages
 
-  // Cambiar la búsqueda vuelve siempre a la primera página
+  // Cambiar la búsqueda vuelve siempre a la primera página y evalúa solo el campo modificado
   const updateParams = (changes: Record<string, string>, options?: { replace: boolean }) => {
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous)
@@ -58,6 +58,23 @@ export function useJobSearch() {
       next.delete('page')
       return next
     }, options)
+  }
+
+  const setFilter = <K extends keyof SearchFilters>(name: K, value: SearchFilters[K]) => {
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous)
+
+      if (value) next.set(name, value)
+      else next.delete(name)
+
+      // Las ofertas remotas no tienen ciudad fija: evitar combinaciones imposibles Ciudad + Remoto
+      if (name === 'modality' && value === 'remote') {
+        next.delete('location')
+      }
+
+      next.delete('page')
+      return next
+    })
   }
 
   return {
@@ -73,7 +90,7 @@ export function useJobSearch() {
     failed: error !== null,
     retry,
     setText: (newText: string) => updateParams({ text: newText }, { replace: true }),
-    setFilters: (newFilters: SearchFilters) => updateParams({ ...newFilters }),
+    setFilter,
     clearAll: () => setSearchParams({}),
   }
 }

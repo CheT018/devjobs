@@ -6,17 +6,53 @@
   overflow: hidden;
 }
 
-.empty {
-  max-width: 42rem;
-  margin: 0 auto;
-  padding: 2rem 1.25rem;
-  font-size: 1.0625rem;
-  color: var(--text-muted);
-  text-align: center;
-  text-wrap: balance;
+.relaxBox {
+  margin-top: 1rem;
 }
 
-.emptyAction {
-  composes: tonal from '../styles/button.module.css';
-  margin-top: 1rem;
+.relaxHint {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.relaxList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.relaxChip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--field-border);
+  border-radius: 9999px;
+  background-color: var(--card-bg);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+  }
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--accent-text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .relaxChip {
+    transition: none;
+  }
 }
